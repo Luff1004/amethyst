@@ -15,12 +15,13 @@
   const isMat = id => !!M[id];
   // an ingredient can be a resource, a crystal, a charm or a gauntlet - where each one is kept
   const bin = id => (isMat(id) ? (G.state.mats = G.state.mats || {}) : (D.charms || []).some(c => c.id === id) ? (G.state.charms = G.state.charms || {})
+    : (D.items || []).some(x => x.id === id) ? (G.state.items = G.state.items || {})
     : (D.gauntlets || []).some(g => g.id === id) ? ((G.state.gear = G.state.gear || { owned: {}, equipped: null, forge: null }).owned) : G.state.potions);
   // local dev (js/config.js): every ingredient is free - recipes count as full, nothing is used up, forging takes seconds
   const FREE = !!G.config.dev;
   const have = id => (FREE ? 9999 : bin(id)[id] || 0);
   const take = (id, k) => { if (FREE) return; const b = bin(id); b[id] = (b[id] || 0) - k; if (id === (G.state.gear || {}).equipped && !(b[id] > 0)) G.state.gear.equipped = null; };
-  const nameOf = id => (isMat(id) ? M[id].name : ((D.charms || []).find(c => c.id === id) || (D.gauntlets || []).find(g => g.id === id) || G.stats.potion(id) || {}).name || id);
+  const nameOf = id => (isMat(id) ? M[id].name : ((D.charms || []).find(c => c.id === id) || (D.items || []).find(x => x.id === id) || (D.gauntlets || []).find(g => g.id === id) || G.stats.potion(id) || {}).name || id);
   const put = rid => (G.state.cauldron[rid] || (G.state.cauldron[rid] = {}));
 
   /* ---------------- icons: one drawn for every resource, in its rarity's gradient ---------------- */
@@ -225,6 +226,60 @@
   const gear = () => (G.state.gear || (G.state.gear = { owned: {}, equipped: null, forge: null }));
   function equip(id) { const g = gear(); if (id && !(g.owned[id] > 0)) return false; g.equipped = g.equipped === id ? null : id; G.save(); G.emit('change'); return true; }
 
+  /* ---------------- 아이템: a hanging tag - a rounded hexagonal plate on a ring, its two colours around the rim
+     and the item's glyph on the face; lit from the bottom like the crystals ---------------- */
+  const IGLYPH = {
+    door: '<path d="M8 4h8v17H8z"/><path d="M10.5 6.5h3v12.5"/><circle cx="14.2" cy="13" r=".6"/><path d="M3 21h18"/>',
+    eye: '<path d="M2 12c3-4.5 6.5-6.5 10-6.5s7 2 10 6.5c-3 4.5-6.5 6.5-10 6.5s-7-2-10-6.5z"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2v2M5 4l1.3 1.6M19 4l-1.3 1.6"/>',
+    run: '<circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v5M11 15l1.5-6.5L9 10 6.5 13M12.5 8.5l3.5 3.5 3-1"/>',
+    cube: '<path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 12l8.5-4.7M12 12v9.5M12 12L3.5 7.3"/>',
+    code: '<path d="M8 5.5L2.5 12 8 18.5M16 5.5l5.5 6.5-5.5 6.5M13.5 3.5l-3 17"/>',
+    bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 2H4.2z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><ellipse cx="12" cy="3" rx="4" ry="1.2"/>',
+    null: '<circle cx="12" cy="12" r="7.5"/><path d="M5 19L19 5"/>',
+    umbrella: '<path d="M2.5 12a9.5 9.5 0 0 1 19 0c-1.6-1.3-3.2-1.3-4.8 0-1.6-1.3-3.2-1.3-4.7 0-1.6-1.3-3.2-1.3-4.8 0-1.6-1.3-3.1-1.3-4.7 0z"/><path d="M12 12v7.5a2 2 0 0 1-4 0"/>',
+    sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+    glass: '<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/><path d="M9.5 19.5h5L12 15.5z"/>',
+  };
+  function itemArt(it, fill = 1, size = 96) {
+    const id = `it${it.id}_${Math.round(fill * 1000)}_${size}`, h = it.hue, y = 118 - fill * 100;
+    const plate = 'M50 26 L80 43 V83 L50 100 L20 83 V43 Z';
+    return `<svg class="cryart item" width="${size * 0.84}" height="${size}" viewBox="0 0 100 120" style="--ch:${h}">
+      <defs><clipPath id="${id}f"><rect x="0" y="${y}" width="100" height="120"/></clipPath>
+        <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},95%,68%)"/><stop offset="1" stop-color="${it.c2}"/></linearGradient>
+        <radialGradient id="${id}b" cx=".4" cy=".3"><stop offset="0" stop-color="hsl(${h},55%,34%)"/><stop offset="1" stop-color="hsl(${h},60%,9%)"/></radialGradient></defs>
+      <circle cx="50" cy="14" r="8" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2.4"/><path d="M50 22v5" stroke="rgba(255,255,255,.6)" stroke-width="2.4"/>
+      <path d="${plate}" fill="hsl(${h},20%,10%)" stroke="rgba(255,255,255,.2)" stroke-width="2"/>
+      <g clip-path="url(#${id}f)"><path d="${plate}" fill="url(#${id}b)" stroke="url(#${id}r)" stroke-width="3.2"/>
+        <path d="M50 33 L73 46.5 V79.5 L50 93 L27 79.5 V46.5 Z" fill="none" stroke="url(#${id}r)" stroke-width="1" opacity=".55"/></g>
+      <g transform="translate(32 45) scale(1.5)" fill="none" stroke="${fill >= 1 ? '#fff' : 'rgba(255,255,255,.45)'}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${IGLYPH[it.glyph] || ''}</g>
+      ${fill > 0 && fill < 1 ? `<line x1="16" x2="84" y1="${y}" y2="${y}" stroke="hsl(${h},100%,82%)" stroke-width="1.3"/>` : ''}
+      ${fill >= 1 ? '<path class="spark" d="M80 22l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/>' : ''}
+    </svg>`;
+  }
+  const item = id => (D.items || []).find(x => x.id === id);
+  const itemEff = it => (it.use.biome ? `${D.biomes[it.use.biome].name} 바이옴을 바로 엽니다 (${D.biomes[it.use.biome].dur || D.biomes[it.use.biome].min + '분'})`
+    : it.use.weather ? `지금 맵의 날씨를 ${D.weathers[it.use.weather].name}(으)로 바꿉니다`
+      : `지금 열린 바이옴을 ${it.use.extend}분 늘립니다`);
+  // use one: the effect first - only if it actually happens is the item used up. Returns true or a reason.
+  function useItem(id) {
+    const s = G.state, it = item(id); if (!it || !((s.items || {})[id] > 0)) return 'none';
+    const u = it.use;
+    if (u.biome) {
+      if (G.biome.current()) return 'busy';
+      if (D.biomes[u.biome].minZone && s.zone < D.biomes[u.biome].minZone) return 'zone';
+      if (!G.biome.start(u.biome)) return 'busy';
+    } else if (u.weather) {
+      const reg = G.weather.region(), ok = [reg.day, reg.night].some(t => t && t[u.weather] > 0);
+      if (!ok) return 'sky';
+      if (G.weather.current().id === u.weather) return 'same';
+      G.weather.set(u.weather);
+    } else if (u.extend) {
+      if (!G.biome.current()) return 'nobiome';
+      s.biome.until += u.extend * 60000;
+    }
+    s.items[id]--; G.save(); G.emit('change'); return true;
+  }
+
   // the running charms (and the gauntlet being worn), as small chips beside the food buffs under the top bar
   const chipBox = document.createElement('div'); chipBox.id = 'charmChips';
   const buffs = document.getElementById('buffs'); if (buffs) buffs.after(chipBox);
@@ -241,8 +296,9 @@
     const s = G.state, list = D.potions.filter(p => (s.potions[p.id] > 0 || s.armed[p.id] > 0) && !(p.event && !G.event.isActive(p.event)));
     const charms = (D.charms || []).filter(c => (s.charms || {})[c.id] > 0 || charmLeft(c.id) > 0);
     const gl = (D.gauntlets || []).filter(x => gear().owned[x.id] > 0), eq = gear().equipped;
+    const items = (D.items || []).filter(x => (s.items || {})[x.id] > 0);
     const armedLuck = G.stats.armedLuck(), cm = G.stats.charmMul();
-    if (!list.length && !charms.length && !gl.length) return '<div class="bnow"><span>가진 아이템이 없습니다 · 제조 탭에서 만들 수 있어요</span></div>';
+    if (!list.length && !charms.length && !gl.length && !items.length) return '<div class="bnow"><span>가진 아이템이 없습니다 · 제조 탭에서 만들 수 있어요</span></div>';
     const gt = gl.length ? `<h4 class="bh">건틀렛 <small>장착하면 상시 행운 배율 · 하나만 장착</small></h4>
       <div class="bcrys">${gl.map(x => `<div class="bcry ${eq === x.id ? 'on' : ''}" style="--ph:${x.hue}">${gauntletArt(x, 1, 50)}
           <div class="bci"><b>${x.name}</b><small>${x.en} · 행운 x${x.mul} (상시)</small><em>보유 ${G.fmtInt(gear().owned[x.id])}${eq === x.id ? ' · 장착 중' : ''}</em></div>
@@ -262,12 +318,17 @@
           <div class="bci"><b>${c.name}</b><small>행운 x${c.mul} · ${c.min}분${l ? ' · 남은 시간 ' + G.fmtTime(l / 1000) : ''}</small><em>보유 ${G.fmtInt(h)}</em></div>
           <div class="bcb"><button class="buy bevel small ${h ? '' : 'poor'}" data-cuse="${c.id}"><span>${l ? '시간 연장' : '사용'}</span></button></div></div>`;
       }).join('')}</div>` : '';
-    return gt + cry + ch;
+    const bio = G.biome.current();
+    const its = items.length ? `<h4 class="bh">아이템 <small>사용하면 바로 효과 · 효과가 안 나면 사라지지 않아요</small></h4>${bio ? `<div class="bnow" style="--rc:${bio.color}"><span>지금 <b>${bio.name}</b> 진행 중 · 남은 시간 ${G.fmtTime(G.biome.left())}</span></div>` : ''}
+      <div class="bcrys">${items.map(x => `<div class="bcry" style="--ph:${x.hue}">${itemArt(x, 1, 46)}
+          <div class="bci"><b>${x.name}</b><small>${itemEff(x)}</small><em>보유 ${G.fmtInt(s.items[x.id])}</em></div>
+          <div class="bcb"><button class="buy bevel small ready" data-iuse="${x.id}"><span>사용</span></button></div></div>`).join('')}</div>` : '';
+    return gt + its + cry + ch;
   }
   function paint() {
     if (modal.hidden) return;
     const body = modal.querySelector('.bbody'), keep = body ? body.scrollTop : 0;
-    const nItems = D.potions.reduce((a, p) => a + (G.state.potions[p.id] || 0), 0) + Object.values(G.state.charms || {}).reduce((a, b) => a + b, 0) + Object.values(gear().owned).reduce((a, b) => a + b, 0);
+    const nItems = D.potions.reduce((a, p) => a + (G.state.potions[p.id] || 0), 0) + Object.values(G.state.charms || {}).reduce((a, b) => a + b, 0) + Object.values(gear().owned).reduce((a, b) => a + b, 0) + Object.values(G.state.items || {}).reduce((a, b) => a + b, 0);
     modal.innerHTML = `<div class="scrim" data-bclose></div>
       <div class="tcard bevel bagwin">
         <button class="xclose" data-bclose aria-label="닫기">&times;</button>
@@ -282,7 +343,7 @@
   btn.addEventListener('click', () => { G.audio.init(); G.audio.tab(); open(); });
   G.on('change', () => { paintBadge(); paintChips(); if (!modal.hidden) paint(); });
   modal.addEventListener('click', e => {
-    const b = e.target.closest('[data-bclose],[data-btab],[data-buse],[data-bunarm],[data-cuse],[data-gequip]'); if (!b) return;
+    const b = e.target.closest('[data-bclose],[data-btab],[data-buse],[data-bunarm],[data-cuse],[data-gequip],[data-iuse]'); if (!b) return;
     const d = b.dataset;
     if (d.bclose != null) { close(); return; }
     if (d.btab) { G.audio.tab(); tab = d.btab; paint(); return; }
@@ -295,30 +356,39 @@
     }
     if (d.bunarm) { if (G.act.unarmPotion(d.bunarm)) { G.audio.tab(); G.emit('toast', '크리스탈을 되돌렸습니다'); } else G.audio.deny(); return; }
     if (d.cuse) { const c = charm(d.cuse); if (useCharm(d.cuse)) { G.audio.potion(); G.audio.blast(3); G.emit('toast', `${c.name} - ${c.min}분 동안 행운 x${c.mul}`); } else G.audio.deny(); return; }
+    if (d.iuse) {
+      const x = item(d.iuse), r = useItem(d.iuse);
+      if (r === true) { G.audio.potion(); G.audio.blast(6); if (x.use.biome) close(); else G.emit('toast', x.use.weather ? `${x.name} - 날씨가 ${D.weathers[x.use.weather].name}(으)로 바뀝니다` : `${x.name} - 바이옴이 ${x.use.extend}분 늘어났습니다`); }
+      else {
+        G.audio.deny();
+        G.emit('toast', { busy: '이미 다른 바이옴이 열려 있습니다 · 끝난 뒤에 쓰세요', zone: '이 바이옴은 5번째 맵부터 열 수 있습니다', sky: '이 맵에서는 올 수 없는 날씨입니다', same: '이미 그 날씨입니다', nobiome: '지금 열린 바이옴이 없습니다' }[r] || '사용할 수 없습니다');
+      }
+      return;
+    }
     if (d.gequip) { const x = gauntlet(d.gequip), was = gear().equipped === d.gequip; if (equip(d.gequip)) { G.audio.buy(); if (!was) G.audio.blast(5); G.emit('toast', was ? `${x.name} 해제` : `${x.name} 장착 - 행운 x${x.mul}`); } else G.audio.deny(); }
   });
 
   /* ---------------- crafting (drawn into the 제조 tab by js/ui.js) ----------------
-     Three kinds: crystals (D.recipes), luck charms (D.charms) and gauntlets (D.gauntlets). Ingredients
-     can be resources, crystals, charms or other gauntlets. 자동 추가 (per recipe, stays on until turned
+     Three kinds: crystals (D.recipes), 아이템 (D.items) and gauntlets (D.gauntlets). Ingredients
+     can be resources, crystals or other gauntlets. 자동 추가 (per recipe, stays on until turned
      off): whatever it needs goes in as soon as you have it, and the moment it's full it's made and
      goes straight to the inventory - then it starts filling the next one. A gauntlet, once full, goes
      on the forge for its hours (one at a time) and comes off into the inventory by itself. */
-  const KINDS = [['crystal', '크리스탈', () => D.recipes], ['charm', '행운 아이템', () => D.charms || []], ['gauntlet', '건틀렛', () => D.gauntlets || []]];
+  const KINDS = [['crystal', '크리스탈', () => D.recipes], ['item', '아이템', () => D.items || []], ['gauntlet', '건틀렛', () => D.gauntlets || []]];
   let cat = 'crystal', made = 0;
-  const sel = { crystal: 'dawn', charm: 'clovercharm', gauntlet: 'luckglove' };
-  const allRecipes = () => [...D.recipes, ...(D.charms || []), ...(D.gauntlets || [])];
+  const sel = { crystal: 'dawn', item: 'dreamkey', gauntlet: 'luckglove' };
+  const allRecipes = () => [...D.recipes, ...(D.items || []), ...(D.gauntlets || [])];   // (charms are no longer made)
   const recipe = id => allRecipes().find(r => r.id === id);
-  const isCharm = id => !!charm(id), isGaunt = id => !!gauntlet(id);
-  const art = (R, fill, size) => (isGaunt(R.id) ? gauntletArt(R, fill, size) : isCharm(R.id) ? charmArt(R, fill, size) : crystalArt(R.hue, fill, size));
-  const ownedOf = id => (isGaunt(id) ? gear().owned[id] : isCharm(id) ? (G.state.charms || {})[id] : G.state.potions[id]) || 0;
+  const isCharm = id => !!charm(id), isGaunt = id => !!gauntlet(id), isItem = id => !!item(id);
+  const art = (R, fill, size) => (isGaunt(R.id) ? gauntletArt(R, fill, size) : isItem(R.id) ? itemArt(R, fill, size) : isCharm(R.id) ? charmArt(R, fill, size) : crystalArt(R.hue, fill, size));
+  const ownedOf = id => (isGaunt(id) ? gear().owned[id] : isItem(id) ? (G.state.items || {})[id] : isCharm(id) ? (G.state.charms || {})[id] : G.state.potions[id]) || 0;
   const progress = R => { if (FREE) { const t = Object.values(R.need).reduce((a, b) => a + b, 0); return [t, t]; } const p = put(R.id); let f = 0, t = 0; for (const [id, n] of Object.entries(R.need)) { f += Math.min(n, p[id] || 0); t += n; } return [f, t]; };
   const fmtDur = min => (min >= 1440 ? `${+(min / 1440).toFixed(1)}일` : min >= 60 ? `${+(min / 60).toFixed(1)}시간` : `${min}분`);
   function cauldronHTML() {
     const s = G.state, list = KINDS.find(k => k[0] === cat)[2](), R = recipe(sel[cat]), inPot = put(R.id), slots = Object.entries(R.need), [filled, need] = progress(R), ready = filled >= need;
     const auto = !!(s.autoCraft || {})[R.id], owned = ownedOf(R.id), fg = gear().forge, forging = fg && fg.id === R.id, busy = fg && !forging;
     const chips = list.map(r => { const [f, t] = progress(r), on = (s.autoCraft || {})[r.id], fo = fg && fg.id === r.id;
-      return `<button class="rchip ${r.id === R.id ? 'on' : ''} ${f >= t ? 'full' : f ? 'part' : ''}" data-rsel="${r.id}" style="--rh:${r.hue}">${on ? '<u class="auto">AUTO</u>' : ''}${fo ? '<u class="auto forgeu">FORGE</u>' : ''}${art(r, fo ? 1 : t ? f / t : 0, 34)}<b>${r.name.replace(' 크리스탈', '')}</b><i>${r.star ? '★'.repeat(r.star) : 'x' + r.mul}</i><em>보유 ${G.fmtInt(ownedOf(r.id))}</em></button>`; }).join('');
+      return `<button class="rchip ${r.id === R.id ? 'on' : ''} ${f >= t ? 'full' : f ? 'part' : ''}" data-rsel="${r.id}" style="--rh:${r.hue}">${on ? '<u class="auto">AUTO</u>' : ''}${fo ? '<u class="auto forgeu">FORGE</u>' : ''}${art(r, fo ? 1 : t ? f / t : 0, 34)}<b>${r.name.replace(' 크리스탈', '')}</b><i>${r.star ? '★'.repeat(r.star) : r.use ? (r.use.biome ? D.biomes[r.use.biome].name : r.use.weather ? D.weathers[r.use.weather].en : '+' + r.use.extend + 'MIN') : 'x' + r.mul}</i><em>보유 ${G.fmtInt(ownedOf(r.id))}</em></button>`; }).join('');
     const rows = slots.map(([id, n]) => {
       const inN = Math.min(n, inPot[id] || 0), h = have(id), mat = M[id], done = inN >= n;
       const col = mat ? rar(mat).color : `hsl(${(recipe(id) || G.stats.potion(id) || {}).hue || 0},80%,65%)`;
@@ -330,7 +400,7 @@
         <div class="ibtn"><button class="buy bevel small ${done || !h ? 'poor' : ''}" data-iadd="${id}" data-n="1"><span>+1</span></button><button class="buy bevel small ${done || !h ? 'poor' : ''}" data-iadd="${id}" data-n="all"><span>최대</span></button></div>
       </div>`;
     }).join('');
-    const eff = isGaunt(R.id) ? `장착하면 상시 행운 x${R.mul} · 단조 ${fmtDur(R.forge)}` : isCharm(R.id) ? `행운 x${R.mul} · ${R.min}분 · 인벤토리에서 사용` : `LUCK +${G.fmt(R.luck)} · 다음 손 클릭 1번${R.minZone ? ' · 5번째 맵 전용' : ''}`;
+    const eff = isGaunt(R.id) ? `장착하면 상시 행운 x${R.mul} · 단조 ${fmtDur(R.forge)}` : isItem(R.id) ? `${itemEff(R)} · 인벤토리에서 사용` : isCharm(R.id) ? `행운 x${R.mul} · ${R.min}분 · 인벤토리에서 사용` : `LUCK +${G.fmt(R.luck)} · 다음 손 클릭 1번${R.minZone ? ' · 5번째 맵 전용' : ''}`;
     const fk = forging ? clamp01(1 - (fg.end - Date.now()) / fg.dur) : 0;
     const brewBtn = isGaunt(R.id)
       ? (forging ? `<button class="buy bevel poor" disabled><span>단조 중 · ${G.fmtTime(Math.max(0, fg.end - Date.now()) / 1000)}</span></button>`
@@ -342,7 +412,7 @@
       <div class="rchips ${cat === 'gauntlet' ? 'g7' : ''}">${chips}</div>
       <div class="forge ${made ? 'made' : ''} ${forging ? 'forging' : ''}" style="--rh:${R.hue}">
         <div class="fart">${art(R, forging ? 1 : filled / need, isGaunt(R.id) ? 150 : 128)}</div>
-        <div class="finfo"><i>${R.star ? '★'.repeat(R.star) : isGaunt(R.id) ? 'GAUNTLET' : 'LUCK CHARM'}</i><b>${R.name}</b><small>${R.en}</small><span>${eff}</span>
+        <div class="finfo"><i>${R.star ? '★'.repeat(R.star) : isGaunt(R.id) ? 'GAUNTLET' : isItem(R.id) ? 'ITEM' : 'LUCK CHARM'}</i><b>${R.name}</b><small>${R.en}</small><span>${eff}</span>
           ${forging ? `<u class="fu"><s style="width:${fk * 100}%"></s></u><em>단조 ${Math.floor(fk * 100)}% · 남은 시간 ${G.fmtTime(Math.max(0, fg.end - Date.now()) / 1000)} · 끝나면 인벤토리로</em>`
             : `<u><s style="width:${(filled / need) * 100}%"></s></u><em>${Math.round((filled / need) * 100)}% · 보유 ${G.fmtInt(owned)}</em>`}</div>
       </div>
@@ -373,7 +443,8 @@
       G.save(); return 'forge';
     }
     G.state.cauldron[rid] = {};
-    if (isCharm(rid)) { G.state.charms = G.state.charms || {}; G.state.charms[rid] = (G.state.charms[rid] || 0) + 1; }
+    if (isItem(rid)) { G.state.items = G.state.items || {}; G.state.items[rid] = (G.state.items[rid] || 0) + 1; }
+    else if (isCharm(rid)) { G.state.charms = G.state.charms || {}; G.state.charms[rid] = (G.state.charms[rid] || 0) + 1; }
     else G.state.potions[rid] = (G.state.potions[rid] || 0) + 1;
     G.save(); return true;
   }
@@ -406,6 +477,23 @@
     el.innerHTML = `${art(R, 1, 22)}<b>+1</b><span>${auto ? '자동 제조 · ' : ''}${R.name}</span>`;
     document.body.appendChild(el); setTimeout(() => el.remove(), 2600);
   }
+  /* whatever sits in the cauldron that its recipe no longer takes (charms aren't made any more; the
+     gauntlets' charm slots became crystals and resources) goes back where it came from - never lost */
+  function refundStale() {
+    const s = G.state; if (!s || !s.cauldron) return;
+    let any = false;
+    for (const rid of Object.keys(s.cauldron)) {
+      const R = recipe(rid), p = s.cauldron[rid] || {};
+      for (const id of Object.keys(p)) {
+        const extra = (p[id] || 0) - (R ? R.need[id] || 0 : 0);
+        if (extra > 0) { const b = bin(id); b[id] = (b[id] || 0) + extra; p[id] -= extra; if (!p[id]) delete p[id]; any = true; }
+      }
+      if (!R) delete s.cauldron[rid];
+      if (!R && s.autoCraft) delete s.autoCraft[rid];
+    }
+    if (any) { G.save(); G.emit('toast', '바뀐 제조법에서 빠진 재료를 인벤토리로 돌려드렸습니다'); }
+  }
+  setTimeout(refundStale, 300);                   // (this file loads after js/game.js has already sent 'ready')
   setInterval(() => { if (!G.state || G.config.viewer) return; if (forgeTick()) G.emit('change'); autoRun(); if (cat === 'gauntlet' && gear().forge) G.emit('change'); }, 2000);
   document.getElementById('panel').addEventListener('click', e => {
     const b = e.target.closest('[data-rsel],[data-iadd],[data-iall],[data-brew],[data-ccat],[data-auto]'); if (!b) return;
@@ -422,12 +510,12 @@
       if (!r) { G.audio.deny(); return; }
       made = 1; G.emit('change');
       G.audio.potion(); G.audio.blast(Math.min(8, R.star || 5));
-      G.emit('toast', r === 'forge' ? `${R.name} 단조 시작 - ${fmtDur(R.forge)} 뒤 인벤토리로 들어옵니다` : `${R.name}을(를) 만들었습니다 · 인벤토리에서 ${isCharm(R.id) ? '사용' : '마실'} 수 있어요`);
+      G.emit('toast', r === 'forge' ? `${R.name} 단조 시작 - ${fmtDur(R.forge)} 뒤 인벤토리로 들어옵니다` : `${R.name}을(를) 만들었습니다 · 인벤토리에서 ${isCharm(R.id) || isItem(R.id) ? '사용할' : '마실'} 수 있어요`);
       setTimeout(() => { made = 0; G.emit('change'); }, 1200);
     }
   });
 
-  G.inv = { add, open, source, cauldronHTML, icon, crystalArt, charmArt, gauntletArt, useCharm, equip };
+  G.inv = { add, open, source, cauldronHTML, icon, crystalArt, charmArt, gauntletArt, itemArt, useCharm, useItem, equip };
   // local dev: hand over a pile of every resource to try the cauldron
   if (G.config.dev) G.debug = Object.assign(G.debug || {}, { mats: (n = 50) => { D.materials.forEach(m => add(m.id, n, true)); return 'ok'; } });
 })();

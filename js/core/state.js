@@ -29,6 +29,7 @@ G.opt = key => {
     crystals: 0, potions: {}, armed: {}, autoOn: true,
     mats: {}, cauldron: {},          // resources gathered from the skies, and what's already in the cauldron per recipe (js/inventory.js)
     charms: {}, charmUntil: {}, autoCraft: {},   // luck charms held / running until (ms), and which recipes 자동 추가 is on for
+    items: {},                       // 아이템 held: biome keys, sky calls, the hourglass (js/data/materials.js G.data.items)
     gear: { owned: {}, equipped: null, forge: null },   // gauntlets: held, worn, and the one on the forge { id, end, dur }
     dreamNight: '',                  // the night (local date) DREAM last opened - once a night, 00:00~03:00 (js/biome.js)
     yellow: 0, red: 0,               // YELLOW crystals (drop from hand-mining, 3rd map on) and RED (crafted, 4th map on)

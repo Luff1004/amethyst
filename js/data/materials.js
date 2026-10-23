@@ -91,7 +91,8 @@ G.data.recipes = [
 G.data.recipes.forEach(r => G.data.potions.push({ id: r.id, name: r.name, en: r.en, hue: r.hue, star: r.star, luck: r.luck, crafted: true, minZone: r.minZone }));
 G.data.matById = Object.fromEntries(G.data.materials.map(m => [m.id, m]));
 
-/* LUCK CHARMS - the other thing the 제조 tab makes. Not a one-click crystal: used from the inventory,
+/* LUCK CHARMS - no longer made (the 제조 tab's second shelf is 아이템 now, below). Kept so charms already
+   held or running still work from the inventory. Was: the other thing the 제조 tab made. Not a one-click crystal: used from the inventory,
    a charm multiplies your luck for `min` minutes. Several running at once don't stack - the strongest
    counts; using one that's already running adds its time. Made from resources only. */
 G.data.charms = [
@@ -105,7 +106,7 @@ G.data.charms = [
 ];
 
 /* GAUNTLETS - the long road. Worn (one at a time, from the inventory) they multiply your luck for
-   good. Each takes crystals, charms and a mountain of resources - and from RAGE on, a pile of the
+   good. Each takes crystals and a mountain of resources - and from RAGE on, a pile of the
    lesser gauntlets too (up to 15 LUCK GLOVEs or 15 RAGEs) - then, once every
    slot is full, hours on the forge (real time; it keeps going while the game is closed).
    Paced for about 4 hours of play a day: LUCK GLOVE an evening, STRIKER about three and a half weeks,
@@ -113,21 +114,21 @@ G.data.charms = [
    about four: twenty of every rare-biome resource - the dream ones only fall between midnight and 3 am. */
 G.data.gauntlets = [
   { id: 'luckglove',       name: '럭 글러브',          en: 'LUCK GLOVE',      style: 'luck',    hue: 130, mul: 1.25, forge: 10,
-    need: { sunshard: 40, feather: 20, petal: 10, clovercharm: 1, dawn: 1 } },
+    need: { sunshard: 40, feather: 20, petal: 15, dawn: 1 } },
   { id: 'ragegauntlet',    name: '분노 건틀렛',        en: 'RAGE GAUNTLET',   style: 'rage',    hue: 4,   mul: 1.5,  forge: 30,
-    need: { coal: 120, magma: 3, thunder: 6, stormtotem: 2, storm: 1, luckglove: 5 } },
+    need: { coal: 120, magma: 3, thunder: 12, storm: 1, luckglove: 5 } },
   { id: 'nanogauntlet',    name: '나노 건틀렛',        en: 'NANO GAUNTLET',   style: 'nano',    hue: 205, mul: 1.8,  forge: 120,
-    need: { quartz: 120, isotope: 15, slime: 15, magmaheart: 1, lava: 2, luckglove: 10 } },
+    need: { quartz: 120, isotope: 15, slime: 15, magma: 2, lava: 3, luckglove: 10 } },
   { id: 'virtualgauntlet', name: '버츄얼 건틀렛',      en: 'VIRTUAL',         style: 'virtual', hue: 180, mul: 2.2,  forge: 360,
-    need: { echo: 200, neoncube: 8, brokencode: 2, frostward: 4, spectrum: 1, luckglove: 15, ragegauntlet: 2 } },
+    need: { echo: 200, neoncube: 8, brokencode: 2, snowflake: 40, spectrum: 1, luckglove: 15, ragegauntlet: 2 } },
   { id: 'strikergauntlet', name: '스트라이커',         en: 'STRIKER',         style: 'striker', hue: 48,  mul: 3,    forge: 720,
-    need: { thunder: 50, meteorite: 50, prism: 5, dunglass: 6, stormtotem: 6, starcharm: 6, ragegauntlet: 3, nanogauntlet: 1 } },
+    need: { thunder: 50, meteorite: 50, prism: 5, dunglass: 6, storm: 3, starlight: 3, ragegauntlet: 3, nanogauntlet: 1 } },
   { id: 'cybergauntlet',   name: '사이버스페이스',     en: 'CYBERSPACE',      style: 'cyber',   hue: 300, mul: 4,    forge: 1440,
-    need: { riftshard: 50, neoncube: 16, brokencode: 5, nullshard: 3, hourglass: 3, celestial: 1, luckglove: 15, nanogauntlet: 2 } },
+    need: { riftshard: 50, neoncube: 16, brokencode: 5, nullshard: 3, timesand: 40, graviton: 30, celestial: 1, luckglove: 15, nanogauntlet: 2 } },
   { id: 'illusionary',     name: '일루셔너리',         en: 'ILLUSIONARY',     style: 'illusion', hue: 270, mul: 6,   forge: 2880,
-    need: { halo: 6, nullshard: 6, solarcore: 4, moonstone: 4, prismgrail: 3, origin: 1, dreamshard: 40, twistedshard: 3, ragegauntlet: 15, strikergauntlet: 1 } },
+    need: { halo: 6, nullshard: 6, solarcore: 4, moonstone: 4, prism: 3, spectrum: 2, origin: 1, dreamshard: 40, twistedshard: 3, ragegauntlet: 15, strikergauntlet: 1 } },
   { id: 'dreamgauntlet',   name: 'DREAM MAKER',        en: 'DREAM MAKER',     style: 'dream',   hue: 315, mul: 9,    forge: 5760,
-    need: { neoncube: 20, brokencode: 20, halo: 20, nullshard: 20, dreamshard: 20, twistedshard: 20, nightmareshard: 20, prismgrail: 5, origin: 2, illusionary: 1 } },
+    need: { neoncube: 20, brokencode: 20, halo: 20, nullshard: 20, dreamshard: 20, twistedshard: 20, nightmareshard: 20, prism: 5, celestial: 1, origin: 2, illusionary: 1 } },
 ];
 
 /* the dream biomes' own resources (js/biome.js DREAM / LUCID DREAM / NIGHTMARE) */
@@ -137,3 +138,33 @@ G.data.materials.push(
   { id: 'nightmareshard', name: '악몽 조각',       en: 'NIGHTMARE SHARD', r: 'mythic',    from: ['nightmare'], biome: true, map: '어디서나 · 밤' },
 );
 G.data.materials.forEach(m => { G.data.matById[m.id] = m; });
+
+/* 아이템 - the 제조 tab's second shelf (after the crystals). Made once, kept in the inventory, used from
+   there whenever you like:
+     biome keys  open that rare biome right now (not while another one is up - the key isn't used then).
+                 The dream keys work at any hour, not just 00:00~03:00, and don't use up the night's dream.
+     sky calls   bring that weather to the map you're on (only where that sky can happen at all).
+     hourglass   adds 10 minutes to the biome that's up.
+   Each key takes the biome's own resource - so a second visit is earned on the first - plus a crystal. */
+G.data.items = [
+  { id: 'dreamkey',     name: '꿈의 열쇠',         en: 'DREAM KEY',        glyph: 'door',   hue: 318, c2: '#bfeeff', use: { biome: 'dream' },
+    need: { dreamshard: 10, bloom: 2 } },
+  { id: 'lucidkey',     name: '자각몽의 열쇠',     en: 'LUCID KEY',        glyph: 'eye',    hue: 195, c2: '#fff2c4', use: { biome: 'lucid' },
+    need: { twistedshard: 12, dawn: 2 } },
+  { id: 'nightmarekey', name: '악몽의 열쇠',       en: 'NIGHTMARE KEY',    glyph: 'run',    hue: 356, c2: '#ffffff', use: { biome: 'nightmare' },
+    need: { nightmareshard: 12, storm: 1 } },
+  { id: 'cubercart',    name: '큐버 카트리지',     en: 'CUBER CARTRIDGE',  glyph: 'cube',   hue: 186, c2: '#ff3ad8', use: { biome: 'cuber' },
+    need: { neoncube: 6, spectrum: 1 } },
+  { id: 'errorpatch',   name: '오류 패치',         en: 'ERROR PATCH',      glyph: 'code',   hue: 340, c2: '#2affd0', use: { biome: 'glitch' },
+    need: { brokencode: 4, lava: 2 } },
+  { id: 'heavenbell',   name: '천국의 종',         en: 'HEAVEN BELL',      glyph: 'bell',   hue: 205, c2: '#ffffff', use: { biome: 'heaven' },
+    need: { halo: 5, starlight: 3 } },
+  { id: 'nullkey',      name: '무(無)의 열쇠',     en: 'NULL KEY',         glyph: 'null',   hue: 240, c2: '#ffffff', use: { biome: 'null' },
+    need: { nullshard: 5, galaxy: 1 } },
+  { id: 'rainbowbrella', name: '무지개 우산',      en: 'RAINBOW UMBRELLA', glyph: 'umbrella', hue: 300, c2: '#7aff8a', use: { weather: 'rainbow' },
+    need: { prism: 2, raindrop: 40, cloudwisp: 30, starlight: 1 } },
+  { id: 'sunmirror',    name: '태양의 거울',       en: 'SOLAR MIRROR',     glyph: 'sun',    hue: 36,  c2: '#fff2a0', use: { weather: 'solar' },
+    need: { solarcore: 2, sunshard: 60, storm: 1 } },
+  { id: 'biomeglass',   name: '바이옴 모래시계',   en: 'BIOME HOURGLASS',  glyph: 'glass',  hue: 172, c2: '#ffe9a8', use: { extend: 10 },
+    need: { timesand: 30, echo: 40, graviton: 15, lava: 1 } },
+];
