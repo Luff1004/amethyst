@@ -149,7 +149,7 @@
   let lastGateWarn = 0;
 
   function mine(x, y, auto) {
-    if (G.cutscenes.active || G.state.level1.crystalGone || G.config.viewer || (G.boss && G.boss.active)) return;
+    if (G.cutscenes.active || G.state.level1.crystalGone || G.config.viewer || (G.boss && G.boss.active) || (G.spirit && G.spirit.busy())) return;
     const s = G.state, now = performance.now();
     const gated = isGated();
     if (gated && !auto && now - lastGateWarn > 1500) {
@@ -202,6 +202,7 @@
     }
     cap();
     G.emit('mine');
+    if (G.spirit) G.spirit.onMine(auto);                             // the egg in the nest cracks a little
     // 무지개: each hand-swung click has a chance to shake loose a 별의 크리스탈
     const wx = G.weather.current();
     if (!auto && wx.starDrop && Math.random() < wx.starDrop) {
@@ -211,7 +212,7 @@
       G.audio.potion(); G.emit('change');
     }
     // YELLOW crystals (from the 3rd map on): a hand-swung hit sometimes knocks loose a handful
-    if (!auto && G.stats.yellowOpen() && Math.random() < G.data.yellowDrop.chance * (1 + G.stats.val('yellow')) * G.biome.mul('yellow') * (1 + G.stats.lab('yellow'))) {
+    if (!auto && G.stats.yellowOpen() && Math.random() < G.data.yellowDrop.chance * (1 + G.stats.val('yellow')) * G.biome.mul('yellow') * (1 + G.stats.lab('yellow')) * (1 + G.stats.spirit('yellow'))) {
       const n = G.data.yellowDrop.n;
       s.yellow = (s.yellow || 0) + n;
       text(x, y - 56, `+${n} 옐로우 크리스탈`, '#ffd84a', 16, 1.3);
@@ -287,6 +288,7 @@
         A.run8 = def.odds >= 1e8 ? (A.run8 || 0) + 1 : 0; A.best8 = Math.max(A.best8 || 0, A.run8);
       }
       G.save();
+      if (G.spirit) G.spirit.onFind(def);                     // a find may leave an egg (js/spirits.js)
       G.biome.onFind(def);                                    // two 1억+ in a row opens CUBER STAGE
     }
     // decide whether to actually play the film, or just hand over the reward
@@ -1843,7 +1845,8 @@
     if (!quietSky) G.weather.drawBack(g, W, H, t);
     G.biome.drawBack(g, W, H, t);                                    // a rare biome paints over the sky
     if (G.boss && G.boss.active) G.boss.draw(g, W, H, now);          // a boss fight replaces the crystal
-    else if (G.state.level1.crystalGone) drawVoidWhereCrystalWas(t); else drawCrystal(t, now);
+    else if (G.state.level1.crystalGone) drawVoidWhereCrystalWas(t);
+    else { if (G.spirit) G.spirit.drawField(g, W, H, t, false); drawCrystal(t, now); if (G.spirit) G.spirit.drawField(g, W, H, t, true); }
     drawParticles();
     if (!quietSky) G.weather.drawFront(g, W, H, t);
     G.biome.drawFront(g, W, H, t);
@@ -1855,7 +1858,7 @@
 
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    update(dt, now); render(now);
+    update(dt, now); if (!(G.spirit && G.spirit.busy())) render(now);   // a spirit's birth covers the whole screen
     requestAnimationFrame(frame);
   }
 

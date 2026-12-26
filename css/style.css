@@ -2015,3 +2015,125 @@ html[data-theme="dreamcore"] #themeFrame { display: none; }
 .tu-dreamcore .tu-box b { font-family: Georgia, serif; font-style: italic; letter-spacing: .3em; background: none; -webkit-text-fill-color: #fff; filter: drop-shadow(0 0 14px #ffc4ee); }
 .tu-dreamcore .tu-box b::after { display: none; }
 .tu-dreamcore .tu-eq { background: linear-gradient(90deg, #ffc4ee, #bfeeff); color: #2a1e48; }
+
+/* ---------------- 정령 (js/spirits.js) ---------------- */
+#btnEgg { position: fixed; left: 10px; bottom: calc(108px + env(safe-area-inset-bottom)); z-index: 30; --c: 9px; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 58px; padding: 4px 0 6px; color: var(--ink); cursor: pointer; }
+#btnEgg canvas { width: 52px; height: 52px; display: block; }
+#btnEgg span { font: 700 10px/1 system-ui, "Malgun Gothic", sans-serif; }
+#btnEgg .bagdot { position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); display: none; }
+#btnEgg.new .bagdot { display: block; animation: bagdot 1.4s ease-in-out infinite; }
+#btnEgg.ready { --line: var(--gold); --fill: #3a2470; animation: eggready .9s ease-in-out infinite; }
+#btnEgg.ready span { color: var(--gold); font-size: 12px; }
+#btnEgg.up { animation: eggup .5s ease-out; }
+@keyframes eggready { 50% { transform: scale(1.08); } }
+@keyframes eggup { 30% { transform: scale(1.22) rotate(-5deg); filter: brightness(1.8); } }
+body.cut #btnEgg, body.bossing #btnEgg { display: none; }
+.bagpick { bottom: calc(196px + env(safe-area-inset-bottom)); }
+.bagpick.made { bottom: calc(238px + env(safe-area-inset-bottom)); }
+.bagpick.eggpick { bottom: calc(238px + env(safe-area-inset-bottom)); }
+
+#spiritModal { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; padding: 12px; pointer-events: none; }
+#spiritModal.show { pointer-events: auto; }
+#spiritModal .scrim { position: fixed; inset: 0; background: rgba(4, 3, 8, .6); opacity: 0; transition: opacity .25s; }
+#spiritModal.show .scrim { opacity: 1; }
+#spiritModal .spwin { position: relative; --c: 14px; --fill: var(--modal); width: min(94vw, 520px); max-height: min(88dvh, 800px); display: flex; flex-direction: column; padding: 16px 14px 12px; transform: translateY(14px) scale(.98); opacity: 0; transition: transform .25s, opacity .25s; }
+#spiritModal.show .spwin { transform: none; opacity: 1; }
+#spiritModal .xclose { position: absolute; top: 8px; right: 10px; width: 28px; height: 28px; display: grid; place-items: center; color: var(--dim); font-size: 22px; }
+#spiritModal .bhead { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+#spiritModal .bhead b { font: 800 18px/1 var(--mono); letter-spacing: .16em; color: #fff; }
+#spiritModal .bhead small { color: var(--dim); font-size: 12px; }
+#spiritModal .btabs { display: flex; gap: 6px; margin-bottom: 10px; }
+#spiritModal .btabs button { flex: 1; padding: 9px 0; border: 1px solid var(--line); border-radius: 8px; background: rgba(255, 255, 255, .03); color: var(--dim); font: 700 13px/1 system-ui, "Malgun Gothic", sans-serif; }
+#spiritModal .btabs i { font-style: normal; font-size: 11px; opacity: .7; }
+#spiritModal .btabs .on { background: rgba(255, 255, 255, .1); color: #fff; border-color: var(--acc); box-shadow: inset 0 0 14px color-mix(in srgb, var(--acc) 25%, transparent); }
+#spiritModal .bbody { overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+#spiritModal .slive { display: block; width: 100%; height: clamp(170px, 30dvh, 250px); border-radius: 12px; }
+#spiritModal .snest { position: relative; text-align: center; }
+#spiritModal .snbar { height: 6px; margin: 10px 2px 0; border-radius: 6px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+#spiritModal .snbar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--acc), #ff9ae8, var(--gold)); box-shadow: 0 0 10px var(--acc); }
+#spiritModal .sntxt { margin: 8px 0 10px; font-size: 13px; color: #cfc6ea; }
+#spiritModal .sntxt b { color: #fff; }
+#spiritModal .shatch { position: absolute; left: 50%; top: clamp(118px, calc(30dvh - 52px), 198px); transform: translateX(-50%); min-width: 150px; height: 42px; font-size: 16px; animation: eggup2 .8s ease-in-out infinite; }
+@keyframes eggup2 { 50% { transform: translateX(-50%) scale(1.07); } }
+#spiritModal .buy.ready { color: #fff; --fill: linear-gradient(180deg, #7a45e0, #4a2499); --line: #c9a4ff; }
+#spiritModal .shere { margin-bottom: 8px; padding: 8px 10px; border: 1px solid #ff4f7b88; border-radius: 8px; background: #ff4f7b18; font-size: 12px; color: #ffd3de; }
+#spiritModal .seggs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+#spiritModal .segg { position: relative; display: grid; justify-items: center; gap: 3px; padding: 8px 2px 8px; border-radius: 10px; border: 1px solid hsla(var(--eh), 70%, 65%, .45); background: linear-gradient(180deg, hsla(var(--eh), 70%, 45%, .2), rgba(255, 255, 255, .02)); }
+#spiritModal .segg img { max-width: 100%; height: auto; }
+#spiritModal .segg b { font-size: 11px; color: #fff; white-space: nowrap; }
+#spiritModal .segg em { position: absolute; top: 5px; right: 7px; font: 800 13px/1 var(--mono); color: #fff; }
+#spiritModal .segg small { font: 700 10px/1 system-ui, "Malgun Gothic", sans-serif; color: hsl(var(--eh), 80%, 78%); }
+#spiritModal .segg.off { opacity: .45; }
+#spiritModal .segg:not(.off):active { transform: scale(.95); }
+#spiritModal .snote { margin: 10px 2px 2px; font-size: 11px; color: var(--dim); }
+#spiritModal .sshow { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--rc) 60%, transparent); }
+#spiritModal .ssinf { position: absolute; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; gap: 3px; padding: 24px 10px 9px; background: linear-gradient(180deg, transparent, rgba(5, 3, 12, .88) 55%); pointer-events: none; text-align: center; }
+#spiritModal .ssinf small { font: 700 9px/1 var(--mono); letter-spacing: .3em; color: var(--rc); }
+#spiritModal .ssinf b { font-size: 18px; line-height: 1.1; color: #fff; }
+#spiritModal .ssinf em { font-style: normal; font-size: 12px; line-height: 1; letter-spacing: .1em; color: var(--gold); }
+#spiritModal .ssinf em u { text-decoration: none; opacity: .22; }
+#spiritModal .ssinf span { font: 700 12px/1.3 system-ui, "Malgun Gothic", sans-serif; color: #e8dfff; }
+#spiritModal .ssay { margin: 8px 4px; text-align: center; font-size: 12px; color: #b9aedb; }
+#spiritModal .sact { display: flex; gap: 6px; margin: 8px 0; }
+#spiritModal .sact .buy { flex: 1; min-width: 0; padding: 0 4px; height: 34px; }
+#spiritModal .sbar { display: flex; align-items: center; gap: 8px; margin: 10px 2px 7px; font-size: 11.5px; color: var(--dim); }
+#spiritModal .sbar span:first-child { flex: 1; }
+#spiritModal .sbar b { color: #fff; }
+#spiritModal .sbar button { padding: 6px 10px; border-radius: 99px; border: 1px solid var(--gold); color: var(--gold); font-size: 11.5px; font-weight: 700; line-height: 1; }
+#spiritModal .sgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+#spiritModal .scell { position: relative; display: grid; justify-items: center; gap: 2px; padding: 4px 1px 7px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--rc) 34%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--rc) 13%, transparent), rgba(255, 255, 255, .015)); min-width: 0; }
+#spiritModal .scell img { width: 100%; max-width: 72px; aspect-ratio: 1; }
+#spiritModal .scell b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: #fff; }
+#spiritModal .scell small { font-size: 9px; line-height: 1; color: var(--gold); }
+#spiritModal .scell.no b, #spiritModal .scell.no small { color: #6f6790; }
+#spiritModal .scell em { position: absolute; top: 5px; right: 6px; font: 800 11px/1 var(--mono); color: #fff; }
+#spiritModal .scell.on { box-shadow: inset 0 0 0 1px var(--rc), 0 0 12px color-mix(in srgb, var(--rc) 40%, transparent); }
+#spiritModal .scell.on::before { content: "동행"; position: absolute; top: 4px; left: 4px; padding: 2px 4px; border-radius: 4px; background: var(--rc); color: #140a24; font: 800 8.5px/1 system-ui, "Malgun Gothic", sans-serif; z-index: 1; }
+#spiritModal .scell.sel { border-color: #fff; }
+#spiritModal .scell .mg { position: absolute; right: 6px; bottom: 24px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+
+#spiritStage { position: fixed; inset: 0; z-index: 200; opacity: 0; transition: opacity .22s; background: #030208; cursor: pointer; }
+#spiritStage.show { opacity: 1; }
+#spiritStage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#spiritStage .ssinfo { position: absolute; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; gap: 7px; padding: 90px 20px calc(34px + env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(180deg, transparent, rgba(4, 2, 12, .55) 32%, rgba(4, 2, 12, .9)); opacity: 0; pointer-events: none; }
+#spiritStage .ssinfo.show { opacity: 1; pointer-events: auto; transition: opacity .5s .15s; }
+#spiritStage .ssinfo > small { font: 800 12px/1 var(--mono); letter-spacing: .34em; text-indent: .34em; color: var(--rc); text-shadow: 0 0 14px var(--rc); }
+#spiritStage .ssinfo > small.great { font-size: 20px; color: var(--gold); text-shadow: 0 0 22px var(--gold); }
+#spiritStage h2 { position: relative; margin: 0; font-size: clamp(30px, 8.5vw, 50px); line-height: 1.1; font-weight: 900; color: #fff; text-shadow: 0 0 26px var(--rc), 0 3px 0 rgba(0, 0, 0, .35); }
+#spiritStage .show h2 { animation: ssname .55s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes ssname { from { transform: scale(1.9); opacity: 0; letter-spacing: .3em; } }
+#spiritStage h2 i { position: absolute; left: calc(100% + 8px); top: 2px; padding: 4px 6px; border-radius: 5px; background: var(--rc); color: #12081f; font: 900 11px/1 var(--mono); text-shadow: none; }
+#spiritStage .sstars { display: flex; gap: 4px; font-size: 22px; line-height: 1; }
+#spiritStage .sstars s { text-decoration: none; color: rgba(255, 255, 255, .16); }
+#spiritStage .sstars s.on { color: var(--gold); text-shadow: 0 0 12px var(--gold); }
+#spiritStage .show .sstars s.on { animation: ssstar .4s var(--d) cubic-bezier(.2, 1.7, .4, 1) both; }
+@keyframes ssstar { from { transform: scale(3.4) rotate(-50deg); opacity: 0; } }
+#spiritStage .ssodds { font: 800 17px/1 var(--mono); color: #fff; }
+#spiritStage p { margin: 0; max-width: 420px; font-size: 13.5px; color: #cfc4ec; }
+#spiritStage .ssfx { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+#spiritStage .ssfx span { padding: 6px 11px; border-radius: 99px; border: 1px solid var(--rc); background: rgba(8, 4, 18, .6); font-size: 13px; font-weight: 700; line-height: 1; color: #fff; }
+#spiritStage .ssbtn { display: flex; gap: 10px; margin-top: 8px; }
+#spiritStage .ssbtn .buy { min-width: 128px; height: 42px; font: 800 14px/1 system-ui, "Malgun Gothic", sans-serif; color: #fff; }
+#spiritStage .ssbtn .ready { --fill: linear-gradient(180deg, #7a45e0, #4a2499); --line: #c9a4ff; }
+@media (max-width: 420px) { #spiritModal .seggs { grid-template-columns: repeat(5, 1fr); gap: 4px; } #spiritModal .segg b { font-size: 9.5px; } #spiritModal .sgrid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-height: 560px) { #spiritStage p { display: none; } #spiritStage .ssinfo { gap: 4px; padding-bottom: 14px; } }
+#spiritModal .bbody { scrollbar-width: thin; scrollbar-color: #5b4490 transparent; }
+#spiritModal .ssinf .sform { padding: 3px 8px; border-radius: 99px; border: 1px solid var(--gold); font: 800 10px/1 system-ui, "Malgun Gothic", sans-serif; color: var(--gold); }
+#spiritModal .sealh { display: flex; align-items: baseline; gap: 8px; margin: 14px 2px 7px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--dim); }
+#spiritModal .sealh b { font-size: 13px; color: #ff8a72; white-space: nowrap; }
+#spiritModal .seals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#spiritModal .seal.off { opacity: .5; filter: saturate(.4); }
+#spiritModal .seal small { white-space: nowrap; }
+#spiritModal .seal .act { margin-top: 2px; color: #fff; }
+#spiritModal .seal.on { border-color: #ff6a4c; box-shadow: inset 0 0 0 1px #ff6a4c, 0 0 14px #ff432655; }
+#spiritModal .seal.rd { animation: eggready .9s ease-in-out infinite; }
+#spiritModal .seal .sbarx { width: 82%; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+#spiritModal .seal .sbarx i { display: block; height: 100%; background: linear-gradient(90deg, #ff4326, #ffc46a); }
+#btnSeal { position: fixed; left: 73px; bottom: calc(108px + env(safe-area-inset-bottom)); z-index: 30; --c: 7px; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 44px; padding: 3px 0 5px; color: var(--ink); cursor: pointer; }
+#btnSeal[hidden] { display: none; }
+#btnSeal canvas { width: 38px; height: 38px; display: block; }
+#btnSeal span { font: 700 9px/1 system-ui, "Malgun Gothic", sans-serif; white-space: nowrap; }
+#btnSeal.ready { --line: #ff6a4c; --fill: #4a1420; animation: eggready .9s ease-in-out infinite; }
+#btnSeal.ready span { color: #ffb39e; }
+body.cut #btnSeal, body.bossing #btnSeal { display: none; }
+#spiritModal .sact .redcost { display: block; margin-top: 2px; font: 700 9.5px/1 system-ui, "Malgun Gothic", sans-serif; color: #ff9aa6; }

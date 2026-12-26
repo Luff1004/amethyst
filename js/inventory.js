@@ -95,6 +95,7 @@
     const w = G.weather && G.weather.current();
     return w ? { key: w.id } : null;
   }
+  const dropOf = m => Math.min(0.8, (m.rareSky ? D.dropRate.rare : D.dropRate.normal) * (1 + G.stats.spirit('mats')));   // 정령 raise it
   const matFor = key => D.materials.find(m => m.from.includes(key));
   function add(id, n = 1, quiet) {
     const s = G.state; s.mats = s.mats || {};
@@ -107,7 +108,7 @@
     if (!G.state || G.config.viewer || !G.state.tutorialDone) return;
     const src = source(); if (!src) return;
     const m = matFor(src.key); if (!m) return;
-    if (Math.random() < (m.rareSky ? D.dropRate.rare : D.dropRate.normal)) add(m.id, 1);
+    if (Math.random() < dropOf(m)) add(m.id, 1);
   }, D.dropRate.every * 1000);
 
   /* ---------------- the bag button + the little "+1" that rises off it ---------------- */
@@ -136,7 +137,7 @@
 
   function matsView() {
     const s = G.state, src = source(), now = src && matFor(src.key);
-    const head = now ? `<div class="bnow" style="--rc:${rar(now).color}">${icon(now, 20)}<span>지금 <b>${src.biome ? D.biomes[src.key].name : D.weathers[src.key].name}</b> · 10초마다 ${Math.round((now.rareSky ? D.dropRate.rare : D.dropRate.normal) * 1000) / 10}% 확률로 <b>${now.name}</b></span></div>`
+    const head = now ? `<div class="bnow" style="--rc:${rar(now).color}">${icon(now, 20)}<span>지금 <b>${src.biome ? D.biomes[src.key].name : D.weathers[src.key].name}</b> · 10초마다 ${Math.round(dropOf(now) * 1000) / 10}% 확률로 <b>${now.name}</b></span></div>`
       : '<div class="bnow"><span>지금 날씨에서는 자원이 나오지 않습니다</span></div>';
     return head + REGIONS.map(([key, label]) => {
       const list = D.materials.filter(m => regionOf(m) === key);

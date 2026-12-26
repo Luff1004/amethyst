@@ -40,12 +40,12 @@ G.data.potionCap = 0.9;
    crystals or the tutorial one). Each box leans hard on its own 1-2 target tiers. */
 /*                                                                 ember frost dew moon thund gold drag star comet abyss void gene */
 G.data.boxes = [
-  { id: 'common', name: '일반 상자',   en: 'COMMON BOX', color: '#9aa6c4', cost: 3000,    w: [60, 25, 13, 2, 0, 0, 0, 0, 0, 0, 0, 0] },
-  { id: 'rare',   name: '레어 상자',   en: 'RARE BOX',   color: '#5aa8ff', cost: 12000,   w: [8, 20, 42, 22, 7, 1, 0, 0, 0, 0, 0, 0] },
-  { id: 'epic',   name: '에픽 상자',   en: 'EPIC BOX',   color: '#b878ff', cost: 45000,   w: [0, 0, 10, 38, 30, 18, 4, 0, 0, 0, 0, 0] },
-  { id: 'delta',  name: '델타 상자',   en: 'DELTA BOX',  color: '#4fe0c4', cost: 250000,  w: [0, 0, 0, 6, 24, 38, 26, 5, 1, 0, 0, 0] },
-  { id: 'ultra',  name: '울트라 상자', en: 'ULTRA BOX',  color: '#ffb63d', cost: 3e7,     w: [0, 0, 0, 0, 0, 4, 30, 34, 18, 10, 3, 1] },
-  { id: 'giga',   name: '기가 상자',   en: 'GIGA BOX',   color: '#ff5ad6', cost: 3e8,     w: [0, 0, 0, 0, 0, 0, 0, 0, 20, 34, 30, 16] },
+  { id: 'common', name: '일반 상자',   en: 'COMMON BOX', color: '#9aa6c4', cost: 6e5,   w: [60, 25, 13, 2, 0, 0, 0, 0, 0, 0, 0, 0] },
+  { id: 'rare',   name: '레어 상자',   en: 'RARE BOX',   color: '#5aa8ff', cost: 2.4e6, w: [8, 20, 42, 22, 7, 1, 0, 0, 0, 0, 0, 0] },
+  { id: 'epic',   name: '에픽 상자',   en: 'EPIC BOX',   color: '#b878ff', cost: 9e6,   w: [0, 0, 10, 38, 30, 18, 4, 0, 0, 0, 0, 0] },
+  { id: 'delta',  name: '델타 상자',   en: 'DELTA BOX',  color: '#4fe0c4', cost: 5e7,   w: [0, 0, 0, 6, 24, 38, 26, 5, 1, 0, 0, 0] },
+  { id: 'ultra',  name: '울트라 상자', en: 'ULTRA BOX',  color: '#ffb63d', cost: 6e9,   w: [0, 0, 0, 0, 0, 4, 30, 34, 18, 10, 3, 1] },
+  { id: 'giga',   name: '기가 상자',   en: 'GIGA BOX',   color: '#ff5ad6', cost: 6e10,  w: [0, 0, 0, 0, 0, 0, 0, 0, 20, 34, 30, 16] },
 ];
 
 /* RED crystals are crafted: YELLOW crystals (a 1% drop of 5 when you hit the amethyst by hand,

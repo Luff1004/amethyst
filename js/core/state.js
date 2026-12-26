@@ -29,6 +29,7 @@ G.opt = key => {
     crystals: 0, potions: {}, armed: {}, autoOn: true,
     mats: {}, cauldron: {},          // resources gathered from the skies, and what's already in the cauldron per recipe (js/inventory.js)
     charms: {}, charmUntil: {}, autoCraft: {},   // luck charms held / running until (ms), and which recipes 자동 추가 is on for
+    spirit: null,                    // 정령: eggs, the nest, spirits owned and following (js/spirits.js fills it in)
     items: {},                       // 아이템 held: biome keys, sky calls, the hourglass (js/data/materials.js G.data.items)
     gear: { owned: {}, equipped: null, forge: null },   // gauntlets: held, worn, and the one on the forge { id, end, dur }
     dreamNight: '',                  // the night (local date) DREAM last opened - once a night, 00:00~03:00 (js/biome.js)
@@ -126,13 +127,15 @@ G.opt = key => {
     zone: () => G.data.zones[G.state.zone],
     level: lv,
     val: id => upg(id).value(lv(id)),
-    coinMul() { return this.val('value') * this.zone().coinMul * this.permCoinMul() * (G.weather ? G.weather.mul('coin') : 1) * (this.ybuffLeft('coin') > 0 ? 2 : 1) * (G.biome ? G.biome.mul('coin') : 1) * (1 + this.lab('coin')); },
+    coinMul() { return this.val('value') * this.zone().coinMul * this.permCoinMul() * (G.weather ? G.weather.mul('coin') : 1) * (this.ybuffLeft('coin') > 0 ? 2 : 1) * (G.biome ? G.biome.mul('coin') : 1) * (1 + this.lab('coin')) * (1 + this.spirit('coin')); },
+    /* what the 정령 following you add up to (js/spirits.js) */
+    spirit(k) { return G.spirit ? G.spirit.bonus(k) : 0; },
     ybuffLeft(k) { const b = G.state.ybuff; return b ? Math.max(0, ((b[k] || 0) - now()) / 1000) : 0; },
     permCoinMul() { let m = 1; for (const f of G.data.foods) if (f.perm && G.state.perm[f.id]) m *= f.coinMul || 1; return m; },
     clickValue() { return this.val('power') * this.coinMul(); },
     critChance() { return this.val('crit'); },
     critMul() { return this.val('critMul'); },
-    autoRate() { return this.val('auto') * (G.weather ? G.weather.mul('auto') : 1) * (1 + this.lab('auto')); },
+    autoRate() { return this.val('auto') * (G.weather ? G.weather.mul('auto') : 1) * (1 + this.lab('auto')) * (1 + this.spirit('auto')); },
     /* 연구소 bonus for one research (per x level collected) */
     labN() { const L = G.state.lab; return (L && L.n) || 0; },
     lab(type) { const n = this.labN(), t = G.data.labTypes[type]; if (!n || !t) return 0; let c = 0; for (let i = 0; i < n; i++) if (G.data.lab[i].type === type) c++; return c * t.per; },
@@ -143,7 +146,7 @@ G.opt = key => {
       for (const f of G.data.foods) if (f.perm ? G.state.perm[f.id] : (G.state.buffs[f.id] || 0) > now()) s += f.bonus;
       return s;
     },
-    luck() { return (1 + this.val('luck') + this.foodLuck()) * (G.weather ? G.weather.mul('luck') : 1) * (this.ybuffLeft('luck') > 0 ? 1.5 : 1) * (G.biome ? G.biome.mul('luck') : 1) * (1 + this.lab('luck')) * this.charmMul() * this.gauntletMul(); },
+    luck() { return (1 + this.val('luck') + this.foodLuck()) * (G.weather ? G.weather.mul('luck') : 1) * (this.ybuffLeft('luck') > 0 ? 1.5 : 1) * (G.biome ? G.biome.mul('luck') : 1) * (1 + this.lab('luck')) * this.charmMul() * this.gauntletMul() * (1 + this.spirit('luck')); },
     /* the gauntlet being worn (js/data/materials.js) */
     gauntletMul() { const e = G.state && G.state.gear && G.state.gear.equipped, g = e && (G.data.gauntlets || []).find(x => x.id === e); return g ? g.mul : 1; },
     /* the strongest luck charm running (js/data/materials.js) */

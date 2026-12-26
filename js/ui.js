@@ -61,8 +61,8 @@
   }
 
   /* the RED workshop (30 yellow + 70,000 blue -> 10 red), in the 상점 tab next to the blue exchange.
-     (the yellow shop, the red-only top crystals and the crystal boxes were taken out - boxes are to
-     come back reworked; anything already owned stays owned and drinkable) */
+     (the yellow shop and the red-only top crystals were taken out;
+     anything already owned stays owned and drinkable) */
   function redSection() {
     const s = G.state, r = G.data.redRecipe;
     if (!G.stats.redOpen()) return lockCard('레드 크리스탈 제작', 'WORKSHOP', '4번째 맵(용융 핵)을 해금하면 열립니다', 'red');
@@ -75,6 +75,24 @@
       <div class="side"><div class="pair"><button class="buy bevel small ${canN < 1 ? 'poor' : ''}" data-craft="1"><span>1번</span></button>
         <button class="buy bevel small ${canN < 10 ? 'poor' : ''}" data-craft="10"><span>10번</span></button></div>
         <button class="buy bevel small ${canN < 1 ? 'poor' : ''}" data-craft="max"><span>최대</span></button></div></div>`;
+  }
+
+  /* CRYSTAL BOXES (상점 tab): blue crystals -> one random crystal, the main way to stock up on the
+     one-click luck crystals. The crafted ones (제조) never come out of a box. */
+  function boxSection() {
+    const head = `<div class="ph mini"><h2>CRYSTAL BOX <small>크리스탈 상자</small></h2><span>열면 크리스탈 1개 · <b>인벤토리</b>로 들어갑니다</span></div>`;
+    if (!G.stats.crystalsOpen()) return `${head}<div class="list">${lockCard('크리스탈 상자', 'CRYSTAL BOX', '1억대 이상 광물을 1개 이상 발견하면 열립니다', 'blue')}</div>`;
+    const s = G.state, multi = G.opt('boxMulti'), off = G.stats.val('discount');
+    return `${head}<div class="list">${G.data.boxes.map(b => {
+      const tot = b.w.reduce((a, v) => a + v, 0), tk = s.tickets[b.id] || 0, n = tk ? Math.min(multi, tk) : multi;
+      const odds = b.w.map((w, i) => (w > 0 ? `<i style="--hc:hsl(${G.data.potions[i].hue},85%,66%)">${G.data.potions[i].name.replace(' 크리스탈', '')} <b>${+(w / tot * 100).toFixed(1)}%</b></i>` : '')).join('');
+      return `<div class="card bevel box" style="--bc:${b.color}">
+        <div class="ico bico">${G.icon('shop', 26)}</div>
+        <div class="meta"><b style="color:${b.color}">${b.name}</b><small style="color:${b.color}">${b.en}</small>
+          <div class="odds2">${odds}</div></div>
+        <div class="side">${tk ? `<em class="tk">${G.icon('ticket', 13)} 무료권 ${tk}</em><button class="buy bevel ticketbtn" data-box="${b.id}">${G.icon('ticket', 15)}<span>무료로 열기${n > 1 ? ' x' + n : ''}</span></button>`
+          : `${crystalBtn(G.stats.boxCost(b) * n, `data-box="${b.id}"`)}${n > 1 ? `<em class="tk">${n}개 한 번에</em>` : ''}${off > 0 ? `<em class="tk">흥정 -${Math.round(off * 100)}%</em>` : ''}`}</div></div>`;
+    }).join('')}</div>`;
   }
 
   // 제조 tab: just the crafting (js/inventory.js) - the crystals you hold live in the inventory (bag button)
@@ -109,6 +127,7 @@
       <div class="sub">현재 행운 <b>${G.fmtLuck(luck)}</b></div>
       <div class="ph mini"><h2>EXCHANGE <small>크리스탈 교환</small></h2></div>
       <div class="list">${exchangeCard()}${redSection()}</div>
+      ${boxSection()}
       ${foodInventory()}
       <div class="ph mini"><h2>FOOD <small>음식</small></h2></div>
       <div class="list">${G.data.foods.filter(f => !f.inv).map(f => {
@@ -470,7 +489,7 @@
       action('알림 미리보기', '지금 스타일로 한 번 띄워봅니다 (누를 때마다 다른 등급)', '<button class="buy bevel small" data-prevwin="1"><span>보기</span></button>');
     else if (setSec === 'easy') body =
       toggle('boxSpin', '상자 룰렛 연출', '끄면 크리스탈 상자를 열자마자 결과가 바로 나옵니다') +
-      seg('boxMulti', '상자 한 번에 열기', '한 번 누를 때 여는 상자 수 (무료권이 먼저 쓰이고, 여러 개는 결과를 한 번에 보여줍니다)', [[1, '1개'], [10, '10개'], [50, '50개']]) +
+      seg('boxMulti', '상자 한 번에 열기', '한 번 누를 때 여는 상자 수 (무료권이 있으면 무료권만큼만 열고, 여러 개는 결과를 한 번에 보여줍니다)', [[1, '1개'], [10, '10개'], [50, '50개']]) +
       toggle('pkgConfirm', '패키지 구매 확인', '이벤트 패키지를 살 때 한 번 더 눌러야 구매되게 합니다 (실수 방지)') +
       toggle('offlineAuto', '오프라인 보상 자동으로 받기', '돌아왔을 때 창을 띄우지 않고 바로 받고 알림만 띄웁니다') +
       toggle('wakeLock', '화면 꺼짐 방지', '게임을 켜두는 동안 화면이 자동으로 꺼지지 않게 합니다 (자동 채굴을 볼 때)', G.canWakeLock() ? '' : '이 브라우저에서는 지원되지 않습니다') +
@@ -608,7 +627,8 @@
       if (ok) { G.audio.buy(); toast('크리스탈로 교환했습니다'); } else { G.audio.deny(); toast('코인이 부족합니다 (' + G.fmt(G.data.exchange.rate) + ' = 1 크리스탈)'); }
     } else if (el.dataset.box) {
       // 설정 - 상자 한 번에 열기: several boxes in one tap, summarised in a single banner
-      const n = G.opt('boxMulti'), box = G.data.boxes.find(b => b.id === el.dataset.box), got = {};
+      const box = G.data.boxes.find(b => b.id === el.dataset.box), tk = G.state.tickets[box.id] || 0, got = {};
+      const n = tk ? Math.min(G.opt('boxMulti'), tk) : G.opt('boxMulti');     // free tickets never spill over into paid boxes
       let opened = 0;
       boxBatch = n > 1;
       for (let i = 0; i < n; i++) { const pt = G.act.openBox(box.id); if (!pt) break; opened++; got[pt.id] = (got[pt.id] || 0) + 1; }

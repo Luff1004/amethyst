@@ -8,7 +8,7 @@
 
   const itemInfo = it => {
     if (it.k === 'potion') { const p = G.stats.potion(it.id); return { name: p.name, icon: 'potion', hue: p.hue, special: !!p.grantCut, note: p.grantCut ? '한정 광물 확정 · SPECIAL' : p.event ? `LUCK +${G.fmt(p.luck)} · 이벤트 한정` : `LUCK +${G.fmt(p.luck)}` }; }
-    if (it.k === 'ticket') { const b = G.data.boxes.find(x => x.id === it.id); return { name: `${b.name} 무료권`, icon: 'ticket', color: b.color, note: '크리스탈 상점에서 무료 오픈' }; }
+    if (it.k === 'ticket') { const b = G.data.boxes.find(x => x.id === it.id); return { name: `${b.name} 무료권`, icon: 'ticket', color: b.color, note: '상점 탭의 크리스탈 상자에서 무료 오픈' }; }
     const f = G.data.foods.find(x => x.id === it.id);
     return { name: f.name, icon: f.icon, perm: !!f.perm, note: f.perm ? `영구 LUCK +${G.fmtInt(f.bonus)} · 코인 x${f.coinMul}` : `LUCK +${G.fmtInt(f.bonus)} · ${G.fmtTime(f.duration)}` };
   };
