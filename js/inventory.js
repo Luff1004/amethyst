@@ -268,7 +268,7 @@
     const u = it.use;
     if (u.star) { if (!G.star.give(u.star)) return 'star'; }
     else if (u.biome) {
-      if (G.biome.current()) return 'busy';
+      if (G.biome.current() && G.biome.current().id !== 'dream') return 'busy';     // DREAM gives way to any other biome (js/biome.js)
       if (D.biomes[u.biome].minZone && s.zone < D.biomes[u.biome].minZone) return 'zone';
       if (!G.biome.start(u.biome)) return 'busy';
     } else if (u.weather) {

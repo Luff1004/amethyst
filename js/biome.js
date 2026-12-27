@@ -41,9 +41,14 @@
   const left = () => { const b = current(); return b ? (G.state.biome.until - now()) / 1000 : 0; };
   let giftAt = 0, pendingIntro = null;
 
+  // DREAM is the common one: any other biome may open over it. What was left of the dream is held
+  // (G.state.biome.held, ms) and goes on once that biome is over.
+  const busy = id => { const b = current(); return !!b && (b.id !== 'dream' || id === 'dream'); };
   function start(id) {
-    if (!D[id] || current() || G.config.viewer) return false;
+    if (!D[id] || busy(id) || G.config.viewer) return false;
+    const held = current() ? G.state.biome.until - now() : 0;
     G.state.biome = { id, until: now() + D[id].min * 60000, t0: now() };
+    if (held > 0) G.state.biome.held = held;
     const A = G.state.ach || (G.state.ach = { run8: 0, best8: 0 }); (A.biomes || (A.biomes = {}))[id] = true;   // the discovery themes (js/data/themes.js)
     giftAt = now(); G.save();
     paintBody();
@@ -54,8 +59,9 @@
     return true;
   }
   function end() {
-    const b = G.state.biome; G.state.biome = null; G.save(); paintBody();
-    if (b && D[b.id]) G.emit('toast', `${D[b.id].name}이(가) 끝났습니다`);
+    const b = G.state.biome, back = b && b.id !== 'dream' && b.held > 0;
+    G.state.biome = back ? { id: 'dream', until: now() + b.held, t0: now() } : null; G.save(); paintBody();
+    if (b && D[b.id]) G.emit('toast', `${D[b.id].name}이(가) 끝났습니다${back ? ' · DREAM이 이어집니다' : ''}`);
     G.emit('change');
   }
 
@@ -65,7 +71,7 @@
   const heavenN = () => Object.keys(gate().heaven).length;
   // progress never fills past the last step while another biome is up: the door opens as soon as it's gone
   function tryGates() {
-    if (current() || !G.state.tutorialDone) return;
+    if (busy() || !G.state.tutorialDone) return;
     const q = gate();
     if (heavenN() >= HEAVEN_N) { if (start('heaven')) { q.heaven = {}; G.save(); } }
     else if (q.nul >= NULL_N && G.state.zone >= D.null.minZone) { if (start('null')) { q.nul = 0; G.save(); } }
@@ -81,7 +87,7 @@
     const q = gate(); if (q.nul < NULL_N && ++q.nul === NULL_N) tryGates();
   }
   function onWeather(silent) {                 // every weather change (js/weather.js setWeather)
-    if (silent || current()) return;
+    if (silent || busy()) return;
     if (Math.random() < D.glitch.chance) start('glitch');
   }
   // a biome's luck-blind mineral (LUCID DREAM's and NIGHTMARE's): its own roll per
