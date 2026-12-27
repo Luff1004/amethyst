@@ -59,7 +59,7 @@
     nebula: '<path d="M12 3.5c5.5 0 8.5 3 8.5 6.2s-4 3.3-6 2.1 0-4-2.3-4-5.3 2.1-4.2 6.3 6.4 6.4 9.5 4.2" fill="none" stroke="F" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="1.8" fill="#fff"/><circle cx="5" cy="6" r=".8" fill="F"/><circle cx="19" cy="18" r=".8" fill="F"/>',
     riftshard: '<path d="M12.5 1.5l4.5 8.5-3.3 2.2 3.3 10.3-6.8-9.6 3.4-2.3z" fill="F"/><path d="M8 3.5l-4.5 7.5 3.2 3.2" stroke="F" stroke-width="1.3" fill="none" opacity=".65"/>',
     voidess: '<circle cx="12" cy="12" r="8.5" fill="#08040e" stroke="F" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="F"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5" stroke="#fff" stroke-width="1" fill="none" opacity=".7"/>',
-    neoncube: '<path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z" fill="none" stroke="F" stroke-width="1.7"/><path d="M12 12l8.5-4.7M12 12v9.5M12 12L3.5 7.3" stroke="F" stroke-width="1.3"/><path d="M12 2.5l8.5 4.8L12 12 3.5 7.3z" fill="F" opacity=".35"/>',
+    neoncube: '<path d="M12 1.5l2.4 7.1 7.1 2.4-7.1 2.4L12 20.5l-2.4-7.1L2.5 11l7.1-2.4z" fill="F"/><circle cx="12" cy="11" r="9" fill="none" stroke="F" stroke-width="1.1" stroke-dasharray="3 2.4"/><circle cx="12" cy="11" r="2.2" fill="#fff"/>',
     brokencode: '<path d="M8 5.5l-5.5 6.5L8 18.5M16 5.5l5.5 6.5-5.5 6.5" stroke="F" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M13.5 3.5l-3 17" stroke="#fff" stroke-width="1.5"/><rect x="4" y="10.5" width="16" height="1.6" fill="F" opacity=".55"/>',
     halo: '<ellipse cx="12" cy="4.5" rx="5.5" ry="1.7" fill="none" stroke="F" stroke-width="1.4"/><path d="M17.5 7.5c-6.5 1-9.5 6.5-10.5 14l2 .5c1-3 2.4-5.3 5.4-6.3-2 0-3.2-.2-3.8-1.1 2.7-.5 4.3-1.7 5.3-3.7-1 0-2.2 0-3.2-.6 2.2-.6 3.8-1.6 4.8-2.8z" fill="F"/>',
     nullshard: '<path d="M12 1.5l5.5 10.5L12 22.5 6.5 12z" fill="#000" stroke="#fff" stroke-width="1.3"/><path d="M12 1.5l5.5 10.5L12 22.5z" fill="#fff"/><path d="M6.5 12h11" stroke="#888" stroke-width=".6"/>',
@@ -131,9 +131,9 @@
   const modal = document.createElement('div'); modal.id = 'bagModal'; modal.hidden = true;
   document.body.appendChild(modal);
   let tab = 'mats';
-  const where = m => m.from.map(k => (m.biome ? (D.biomes[k] || {}).name : (D.weathers[k] || {}).name) || k).join(' · ');
-  const REGIONS = [['1~2', '지상 · 1~2번째 맵'], ['3~4', '지하 · 3~4번째 맵'], ['5~6', '공허 · 5~6번째 맵'], ['bio', '희귀 바이옴']];
-  const regionOf = m => (m.biome ? 'bio' : m.map.startsWith('5') ? '5~6' : m.map.startsWith('3') ? '3~4' : '1~2');
+  const where = m => m.star ? '별 압축 5단계 이상' : m.from.map(k => (m.biome ? (D.biomes[k] || {}).name : (D.weathers[k] || {}).name) || k).join(' · ');
+  const REGIONS = [['1~2', '지상 · 1~2번째 맵'], ['3~4', '지하 · 3~4번째 맵'], ['5~8', '공허 · 5~8번째 맵'], ['bio', '희귀 바이옴']];
+  const regionOf = m => (m.biome ? 'bio' : m.map.startsWith('5') ? '5~8' : m.map.startsWith('3') ? '3~4' : '1~2');
 
   function matsView() {
     const s = G.state, src = source(), now = src && matFor(src.key);
@@ -233,7 +233,7 @@
     door: '<path d="M8 4h8v17H8z"/><path d="M10.5 6.5h3v12.5"/><circle cx="14.2" cy="13" r=".6"/><path d="M3 21h18"/>',
     eye: '<path d="M2 12c3-4.5 6.5-6.5 10-6.5s7 2 10 6.5c-3 4.5-6.5 6.5-10 6.5s-7-2-10-6.5z"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2v2M5 4l1.3 1.6M19 4l-1.3 1.6"/>',
     run: '<circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v5M11 15l1.5-6.5L9 10 6.5 13M12.5 8.5l3.5 3.5 3-1"/>',
-    cube: '<path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 12l8.5-4.7M12 12v9.5M12 12L3.5 7.3"/>',
+    star: '<circle cx="12" cy="12" r="4"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5M5 5l2.6 2.6M16.4 16.4L19 19M5 19l2.6-2.6M16.4 7.6L19 5"/>',
     code: '<path d="M8 5.5L2.5 12 8 18.5M16 5.5l5.5 6.5-5.5 6.5M13.5 3.5l-3 17"/>',
     bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 2H4.2z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><ellipse cx="12" cy="3" rx="4" ry="1.2"/>',
     null: '<circle cx="12" cy="12" r="7.5"/><path d="M5 19L19 5"/>',
@@ -258,14 +258,16 @@
     </svg>`;
   }
   const item = id => (D.items || []).find(x => x.id === id);
-  const itemEff = it => (it.use.biome ? `${D.biomes[it.use.biome].name} 바이옴을 바로 엽니다 (${D.biomes[it.use.biome].dur || D.biomes[it.use.biome].min + '분'})`
+  const itemEff = it => (it.use.star ? '별 압축에 쓸 별을 하나 받습니다 · 반드시 보상 5배 황금 별'
+    : it.use.biome ? `${D.biomes[it.use.biome].name} 바이옴을 바로 엽니다 (${D.biomes[it.use.biome].dur || D.biomes[it.use.biome].min + '분'})`
     : it.use.weather ? `지금 맵의 날씨를 ${D.weathers[it.use.weather].name}(으)로 바꿉니다`
       : `지금 열린 바이옴을 ${it.use.extend}분 늘립니다`);
   // use one: the effect first - only if it actually happens is the item used up. Returns true or a reason.
   function useItem(id) {
     const s = G.state, it = item(id); if (!it || !((s.items || {})[id] > 0)) return 'none';
     const u = it.use;
-    if (u.biome) {
+    if (u.star) { if (!G.star.give(u.star)) return 'star'; }
+    else if (u.biome) {
       if (G.biome.current()) return 'busy';
       if (D.biomes[u.biome].minZone && s.zone < D.biomes[u.biome].minZone) return 'zone';
       if (!G.biome.start(u.biome)) return 'busy';
@@ -362,7 +364,7 @@
       if (r === true) { G.audio.potion(); G.audio.blast(6); if (x.use.biome) close(); else G.emit('toast', x.use.weather ? `${x.name} - 날씨가 ${D.weathers[x.use.weather].name}(으)로 바뀝니다` : `${x.name} - 바이옴이 ${x.use.extend}분 늘어났습니다`); }
       else {
         G.audio.deny();
-        G.emit('toast', { busy: '이미 다른 바이옴이 열려 있습니다 · 끝난 뒤에 쓰세요', zone: '이 바이옴은 5번째 맵부터 열 수 있습니다', sky: '이 맵에서는 올 수 없는 날씨입니다', same: '이미 그 날씨입니다', nobiome: '지금 열린 바이옴이 없습니다' }[r] || '사용할 수 없습니다');
+        G.emit('toast', { star: G.star.open() ? '별을 더 담을 수 없습니다 · 먼저 하나 쓰세요' : '별 압축은 6번째 맵부터 열립니다', busy: '이미 다른 바이옴이 열려 있습니다 · 끝난 뒤에 쓰세요', zone: '이 바이옴은 5번째 맵부터 열 수 있습니다', sky: '이 맵에서는 올 수 없는 날씨입니다', same: '이미 그 날씨입니다', nobiome: '지금 열린 바이옴이 없습니다' }[r] || '사용할 수 없습니다');
       }
       return;
     }

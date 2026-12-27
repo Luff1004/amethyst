@@ -157,7 +157,7 @@
   };
   let unlockEl = null;
   function showUnlock() {
-    if (!unlockQ.length || unlockEl || document.body.classList.contains('cut') || document.body.classList.contains('bossing')) return;
+    if (!unlockQ.length || unlockEl || document.body.classList.contains('cut') || document.body.classList.contains('bossing') || document.body.classList.contains('starring')) return;
     const t = unlockQ.shift(), [bg, acc] = t.preview;
     unlockEl = document.createElement('div');
     unlockEl.className = 'tunlock tu-' + t.id;
@@ -169,7 +169,7 @@
     document.body.appendChild(unlockEl);
     G.audio.init(); G.audio.blast(8); G.audio.potion();
     unlockEl.addEventListener('click', ev => {
-      const b = ev.target.closest('button'); if (!b) return;
+      const b = ev.target.closest('button'); if (!b || !unlockEl || unlockEl.classList.contains('out')) return;
       if (b.dataset.tueq) { G.act.setTheme(b.dataset.tueq); G.emit('toast', `${t.name} 테마를 장착했습니다`); }
       else G.emit('toast', '설정 > 테마에서 언제든 장착할 수 있어요');
       G.audio.tab();

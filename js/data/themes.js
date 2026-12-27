@@ -51,7 +51,7 @@ G.data.themes.push(
   { id: 'error', name: 'ERR0R', en: 'ERR0R', price: 0, css: 'error', bg: { hue: 300, s: 30, l: 3 }, ambient: 'error',
     unlock: { label: '글리치 바이옴 발견', test: s => biomeSeen(s, 'glitch') },
     desc: '세계가 깨진 순간 · 부서지는 화면과 데이터 비, 줄줄이 뜨는 오류창, 어긋나는 RGB', preview: ['#050208', '#ff2a6a', '#1a0a20'] },
-  { id: 'cuber', name: 'CUBER STAGE', en: 'CUBER STAGE', price: 0, css: 'cuber', bg: { hue: 265, s: 60, l: 5 }, ambient: 'cuber',
+  { id: 'cuber', name: 'CUBER STAGE', en: 'CUBER STAGE', price: 0, gone: true,   /* its biome is gone: kept by whoever has it, hidden from everyone else */ css: 'cuber', bg: { hue: 265, s: 60, l: 5 }, ambient: 'cuber',
     unlock: { label: '큐버 스테이지 바이옴 발견', test: s => biomeSeen(s, 'cuber') },
     desc: '네온의 무대 · 줄무늬 태양과 달려오는 격자, 조명과 레이저, 4차원 큐브, 128BPM', preview: ['#0a0418', '#3af0ff', '#2a0a40'] },
   { id: 'gods', name: 'G.O.D.S', en: 'G.O.D.S', price: 0, noPreview: true, css: 'gods', bg: { hue: 210, s: 70, l: 55 }, ambient: 'gods', music: 'audio/gods.mp3',

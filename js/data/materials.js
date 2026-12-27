@@ -5,7 +5,7 @@
   hand over one of its own resource - 20% (rare skies: 17.5%). They go to the inventory.
   Rarity follows how much of the time that sky is actually overhead (weight x duration in its map):
     COMMON     10%+ of the time          UNCOMMON  4-10%          RARE  1.5-4%
-    EPIC       about 1% (storm skies)    LEGENDARY under 0.5% (rainbow, THE SOLAR / MOONLIGHT) and CUBER STAGE
+    EPIC       about 1% (storm skies)    LEGENDARY under 0.5% (rainbow, THE SOLAR / MOONLIGHT) and star cores
     MYTHIC     the 1-in-1000 biomes (GLITCH, THE HEAVEN, NULL)
 
   Crystals: made in the cauldron from resources (no more boxes). Nine of them, one step per stage of
@@ -48,20 +48,20 @@ G.data.materials = [
   { id: 'isotope',   name: '방사성 결정', en: 'ISOTOPE',         r: 'rare',      from: ['radio'],             map: '3~4' },
   { id: 'magma',     name: '용암석',      en: 'MAGMA STONE',     r: 'epic',      from: ['eruption'],          map: '3~4' },
   { id: 'dunglass',  name: '사막 유리',   en: 'DESERT GLASS',    r: 'epic',      from: ['sandstorm'],         map: '3~4', rareSky: true },
-  // ---- 5~6번째 맵 (the void, the cosmos) ----
-  { id: 'silence',   name: '정적의 먼지', en: 'SILENT DUST',     r: 'common',    from: ['stillness'],         map: '5~6' },
-  { id: 'echo',      name: '메아리 조각', en: 'ECHO SHARD',      r: 'common',    from: ['echoes'],            map: '5~6' },
-  { id: 'graviton',  name: '중력 구슬',   en: 'GRAVITON',        r: 'uncommon',  from: ['gravity'],           map: '5~6' },
-  { id: 'timesand',  name: '시간의 모래', en: 'TIME SAND',       r: 'uncommon',  from: ['stasis'],            map: '5~6' },
-  { id: 'stardust',  name: '성간 먼지',   en: 'STARDUST',        r: 'uncommon',  from: ['starwind'],          map: '5~6' },
-  { id: 'nebula',    name: '성운 결정',   en: 'NEBULA CORE',     r: 'rare',      from: ['starflux'],          map: '5~6' },
-  { id: 'riftshard', name: '균열 파편',   en: 'RIFT SHARD',      r: 'rare',      from: ['rift'],              map: '5~6' },
+  // ---- 5~8번째 맵 (the void, the cosmos) ----
+  { id: 'silence',   name: '정적의 먼지', en: 'SILENT DUST',     r: 'common',    from: ['stillness'],         map: '5~8' },
+  { id: 'echo',      name: '메아리 조각', en: 'ECHO SHARD',      r: 'common',    from: ['echoes'],            map: '5~8' },
+  { id: 'graviton',  name: '중력 구슬',   en: 'GRAVITON',        r: 'uncommon',  from: ['gravity'],           map: '5~8' },
+  { id: 'timesand',  name: '시간의 모래', en: 'TIME SAND',       r: 'uncommon',  from: ['stasis'],            map: '5~8' },
+  { id: 'stardust',  name: '성간 먼지',   en: 'STARDUST',        r: 'uncommon',  from: ['starwind'],          map: '5~8' },
+  { id: 'nebula',    name: '성운 결정',   en: 'NEBULA CORE',     r: 'rare',      from: ['starflux'],          map: '5~8' },
+  { id: 'riftshard', name: '균열 파편',   en: 'RIFT SHARD',      r: 'rare',      from: ['rift'],              map: '5~8' },
   { id: 'voidess',   name: '공허 정수',   en: 'VOID ESSENCE',    r: 'epic',      from: ['voidstorm'],         map: '5', rareSky: true },
   // ---- rare biomes ----
-  { id: 'neoncube',  name: '네온 큐브',   en: 'NEON CUBE',       r: 'legendary', from: ['cuber'],  biome: true, map: '어디서나' },
+  { id: 'neoncube',  name: '별의 심장',   en: 'STAR HEART',      r: 'legendary', from: [], star: true, map: '6~8 · 별 압축' },
   { id: 'brokencode',name: '깨진 코드',   en: 'BROKEN CODE',     r: 'mythic',    from: ['glitch'], biome: true, map: '어디서나' },
   { id: 'halo',      name: '천상의 깃털', en: 'HALO FEATHER',    r: 'mythic',    from: ['heaven'], biome: true, map: '1~6' },
-  { id: 'nullshard', name: '무(無)의 파편', en: 'NULL SHARD',    r: 'mythic',    from: ['null'],   biome: true, map: '5~6' },
+  { id: 'nullshard', name: '무(無)의 파편', en: 'NULL SHARD',    r: 'mythic',    from: ['null'],   biome: true, map: '5~8' },
 ];
 
 /* the nine crystals of the cauldron: what goes in, what it does (luck on the next manual click) */
@@ -78,11 +78,11 @@ G.data.recipes = [
     need: { coal: 25, stonedust: 30, quartz: 10, magma: 2, storm: 1 } },
   { id: 'spectrum',  name: '프리즘 크리스탈', en: 'PRISM CRYSTAL',     star: 6, hue: 300, luck: 5e7,  map: '3~4',
     need: { prism: 2, dunglass: 2, slime: 5, isotope: 5, lava: 1 } },
-  { id: 'galaxy',    name: '성운 크리스탈',   en: 'NEBULA CRYSTAL',    star: 7, hue: 230, luck: 1e10, map: '5~6', minZone: 4,
+  { id: 'galaxy',    name: '성운 크리스탈',   en: 'NEBULA CRYSTAL',    star: 7, hue: 230, luck: 1e10, map: '5~8', minZone: 4,
     need: { stardust: 30, nebula: 6, riftshard: 6, timesand: 12, graviton: 12, spectrum: 1 } },
-  { id: 'celestial', name: '천체 크리스탈',   en: 'CELESTIAL CRYSTAL', star: 8, hue: 200, luck: 5e12, map: '5~6', minZone: 4,
+  { id: 'celestial', name: '천체 크리스탈',   en: 'CELESTIAL CRYSTAL', star: 8, hue: 200, luck: 5e12, map: '5~8', minZone: 4,
     need: { solarcore: 1, moonstone: 1, voidess: 3, neoncube: 2, galaxy: 1 } },
-  { id: 'origin',    name: '근원 크리스탈',   en: 'ORIGIN CRYSTAL',    star: 9, hue: 0,   luck: 1e15, map: '5~6', minZone: 4,
+  { id: 'origin',    name: '근원 크리스탈',   en: 'ORIGIN CRYSTAL',    star: 9, hue: 0,   luck: 1e15, map: '5~8', minZone: 4,
     need: { halo: 1, nullshard: 1, brokencode: 1, celestial: 1 } },
 ];
 
@@ -153,7 +153,7 @@ G.data.items = [
     need: { twistedshard: 12, dawn: 2 } },
   { id: 'nightmarekey', name: '악몽의 열쇠',       en: 'NIGHTMARE KEY',    glyph: 'run',    hue: 356, c2: '#ffffff', use: { biome: 'nightmare' },
     need: { nightmareshard: 12, storm: 1 } },
-  { id: 'cubercart',    name: '큐버 카트리지',     en: 'CUBER CARTRIDGE',  glyph: 'cube',   hue: 186, c2: '#ff3ad8', use: { biome: 'cuber' },
+  { id: 'cubercart',    name: '황금 별의 씨앗',    en: 'GOLDEN SEED',      glyph: 'star',   hue: 46,  c2: '#fff2c4', use: { star: 'gold' },   // (was CUBER STAGE's key: same id, so the ones held are now these)
     need: { neoncube: 6, spectrum: 1 } },
   { id: 'errorpatch',   name: '오류 패치',         en: 'ERROR PATCH',      glyph: 'code',   hue: 340, c2: '#2affd0', use: { biome: 'glitch' },
     need: { brokencode: 4, lava: 2 } },

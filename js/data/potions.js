@@ -63,4 +63,4 @@ G.data.yshop = [
 ];
 /* 날씨 소환: price by weather (anything not listed is a common sky, YSUMMON_BASE) */
 G.data.ysummon = { base: 125, price: { meteor: 500, lightning: 500, acid: 500, radio: 500, eruption: 500, starflux: 500, rift: 500,
-  sandstorm: 1250, voidstorm: 1250, rainbow: 1500, solar: 3000, moonlight: 3000 } };
+  sandstorm: 1250, voidstorm: 1250, rainbow: 1500, solar: 3000, moonlight: 3000, oasis: 1500, worldfall: 2000 } };

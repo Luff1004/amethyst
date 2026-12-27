@@ -187,11 +187,12 @@ G.icon = (name, size = 22) =>
   `<svg class="i" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="miter" stroke-linecap="square" aria-hidden="true">${P[name] || ''}</svg>`;
 /* rare-biome tiers (js/biome.js): never derived from odds */
 G.tiers.push(
-  { key: 'aura',  ko: '아우라', en: 'AURA',  below: Infinity, color: '#3af0ff', manual: true },   // CUBER STAGE's limited aura
+  { key: 'aura',  ko: '아우라', en: 'AURA',  below: Infinity, color: '#3af0ff', manual: true },   // no mineral uses it any more; the row stays so tier numbers don't move
   { key: 'glitch', ko: '에러',  en: 'ERR0R', below: Infinity, color: '#ff2a6a', manual: true },   // GLITCH's error minerals
   { key: 'heaven', ko: '천상',  en: 'HEAVENLY', below: Infinity, color: '#dff2ff', manual: true },   // THE HEAVEN's own mineral, THE GODS
   { key: 'null',   ko: '널',    en: 'NULL', below: Infinity, color: '#ffffff', manual: true },        // NULL's own mineral, NULLSCAPES
   { key: 'dream',     ko: '꿈',     en: 'DREAM',     below: Infinity, color: '#ffc4ee', manual: true },   // DREAM's own mineral, DREAM MAKER
   { key: 'lucid',     ko: '자각몽', en: 'LUCID',     below: Infinity, color: '#bfeeff', manual: true },   // LUCID DREAM's NOSTALGIA
   { key: 'nightmare', ko: '악몽',   en: 'NIGHTMARE', below: Infinity, color: '#ff2a3a', manual: true },   // NIGHTMARE's RUNRUNRUNRUNRUNRUN
+  { key: 'collab',   ko: '콜라보', en: 'COLLAB',  below: Infinity, color: '#ffcf7a', manual: true },   // the films cut to a song (js/cutscenes/collab.js)
 );

@@ -25,4 +25,12 @@ G.data.zones = [
   /* 6th map: hand-mining only - the auto-miner still earns coins here, but never rolls a mineral (noAutoRoll) */
   { id: 'cosmos', name: '우주의 끝',   en: 'EDGE OF THE COSMOS', cost: 1e20, coinMul: 1000, hue: 228, hp: 40, snd: 'void', noAutoRoll: true,
     unlock: { type: 'combo', coins: 1e20, label: '100Qi 코인' } },
+  /* 7th and 8th maps: each has its own rule (gimmick, js/deep.js) and its own scenery. `found` in a combo
+     unlock = minerals of that map already in the codex. `note` is the line shown on the map card */
+  { id: 'abyss',  name: '심연의 바다', en: 'THE ABYSSAL SEA', cost: 1e21, coinMul: 5000, hue: 190, hp: 44, snd: 'glass', noAutoRoll: true, gimmick: 'dive',
+    note: '직접 캘수록 깊이 잠수 · 깊을수록 행운 최대 x3 · 멈추면 떠오름',
+    unlock: { type: 'combo', coins: 1e21, found: { zone: 5, n: 8 }, label: '1Sx 코인' } },
+  { id: 'graves', name: '신들의 무덤', en: 'GRAVE OF THE GODS', cost: 5e22, coinMul: 25000, hue: 42, hp: 48, snd: 'stone', noAutoRoll: true, gimmick: 'seals',
+    note: '직접 캐서 봉인 7개 해제 · 신이 깨어나 15초간 행운 x10',
+    unlock: { type: 'combo', coins: 5e22, found: { zone: 6, n: 8 }, label: '50Sx 코인' } },
 ];

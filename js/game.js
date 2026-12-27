@@ -149,7 +149,7 @@
   let lastGateWarn = 0;
 
   function mine(x, y, auto) {
-    if (G.cutscenes.active || G.state.level1.crystalGone || G.config.viewer || (G.boss && G.boss.active) || (G.spirit && G.spirit.busy())) return;
+    if (G.cutscenes.active || G.state.level1.crystalGone || G.config.viewer || (G.boss && G.boss.active) || (G.spirit && G.spirit.busy()) || G.star.busy()) return;
     const s = G.state, now = performance.now();
     const gated = isGated();
     if (gated && !auto && now - lastGateWarn > 1500) {
@@ -220,8 +220,10 @@
       for (let i = 0; i < 12; i++) spark(x, y, i % 2 ? '#ffe98a' : '#ffc21a', 1.3);
       G.audio.potion(); G.emit('change');
     }
+    const deepLuck = G.deep.onHit(auto);                             // 7th / 8th map: how deep you are, whether a god is awake
+    const starLuck = G.star.onHit(auto);                             // 별 압축: hits gather a star; a star just taken out leaves its luck behind
     if (armed) potionBurst(armed, x, y);
-    if (!gated && !(auto && zone().noAutoRoll)) roll(armed, shatterLuck ? 5 : 1);   // 6th map: only hand-swung hits can find minerals
+    if (!gated && !(auto && zone().noAutoRoll)) roll(armed, (shatterLuck ? 5 : 1) * deepLuck * starLuck);   // 6th map on: only hand-swung hits can find minerals
   }
 
   /* one-click luck bomb: everything flashes, the roll uses luck + all armed crystals' luck stacked, with a higher cap */
@@ -251,7 +253,7 @@
       const pool = G.cutscenes.inZone(G.state.zone).filter(c => c.tierIdx >= guarantee);
       if (pool.length) { startCut(pool[Math.floor(Math.random() * pool.length)], false); return; }
     }
-    // CUBER STAGE: the limited aura gets its own 1-in-a-million shot every swing, whatever your luck
+    // LUCID DREAM / NIGHTMARE: their own mineral gets its own shot every swing, whatever your luck
     const aura = G.biome.auraRoll();
     if (aura) { startCut(aura, false); return; }
     const potionLuck = armed ? G.stats.luckOf(armed) : 0;     // stacked with diminishing returns + 크리스탈 증폭
@@ -271,7 +273,11 @@
       ring(c.x, c.y, '#ffe84a', crystalR() * 2.4, 3, 0.5); flashA = Math.max(flashA, 0.3);
     }
     const def = G.cutscenes.roll(G.state.zone, G.stats.luck() * luckMul + potionLuck, armed ? G.data.potionCap : 0.5);
-    if (def) startCut(def, false, G.weather.rollMutation(def));
+    if (def) { startCut(def, false, G.weather.rollMutation(def)); return; }
+    // 콜라보 (js/cutscenes/collab.js): on every map, but only under their own sky (def.wx), at a flat
+    // 1 in def.flat that luck does not touch - tried only when nothing else came up
+    const col = G.cutscenes.list.find(c => c.collab && c.wx === wx.id && Math.random() < 1 / c.flat);
+    if (col) startCut(col, false); else G.biome.onMiss();
   }
 
   /* ---------------- cutscene flow ---------------- */
@@ -289,7 +295,7 @@
       }
       G.save();
       if (G.spirit) G.spirit.onFind(def);                     // a find may leave an egg (js/spirits.js)
-      G.biome.onFind(def);                                    // two 1억+ in a row opens CUBER STAGE
+      G.biome.onFind(def);                                    // different 1조+ minerals open THE HEAVEN
     }
     // decide whether to actually play the film, or just hand over the reward
     const rec = s.codex[def.id], st = s.settings;
@@ -298,7 +304,7 @@
     // "컷신 잠깐 안 나오게 하기": for a while every find just pays out, no film at all
     const paused = !replay && !def.boss && performance.now() < G.cutPauseUntil;
     // a mutation is always worth seeing, even for a mineral you've switched off
-    if (!replay && (paused || (!mut && (belowFloor || autoSkip || (rec && rec.skip && !first))))) { quickWin(def, reward, mut); return; }
+    if (!replay && !def.noSkip && (paused || (!mut && (belowFloor || autoSkip || (rec && rec.skip && !first))))) { quickWin(def, reward, mut); return; }
     G.hold = !replay;               // freeze the wallet counter until the reveal is collected
     document.body.classList.add('cut');
     if (!replay && G.ui) G.ui.closePanel();   // replays from the codex keep the panel open for browsing
@@ -320,7 +326,7 @@
   G.cutPauseUntil = 0;
   G.pauseCuts = (sec = 30) => {
     G.cutPauseUntil = performance.now() + sec * 1000;
-    if (G.cutscenes.active && !G.cutscenes.active.replay) G.cutscenes.end();
+    if (G.cutscenes.active && !G.cutscenes.active.replay && !G.cutscenes.active.def.noSkip) G.cutscenes.end();
     G.emit('cutpause');
   };
   G.on('cut:reveal', a => { shake = 1; });
@@ -1683,20 +1689,21 @@
     const bg = g.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, `hsl(${bh},${tb.s}%,${tb.l}%)`); bg.addColorStop(1, `hsl(${bh},${tb.s + 10}%,${Math.max(2, tb.l - 4)}%)`);
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const scenery = G.deep.back(g, W, H, t);                         // the 7th and 8th maps have a place of their own
     const c = center(), R = crystalR();
     const gl = g.createRadialGradient(c.x, c.y, 0, c.x, c.y, R * 3.2);
     gl.addColorStop(0, `hsla(${h},80%,50%,${0.22 + pulse * 0.2})`); gl.addColorStop(1, `hsla(${h},80%,50%,0)`);
     g.fillStyle = gl; g.fillRect(0, 0, W, H);
     // moving diagonal lattice + theme ambience - the first things 설정 - 이펙트 drops
     const fxL = G.opt('fx');
-    if (fxL === 'high') {
+    if (fxL === 'high' && !scenery) {
       g.strokeStyle = `hsla(${bh},70%,70%,0.045)`; g.lineWidth = 1;
       const sp = 64, off = (t * 8) % sp;
       g.beginPath();
       for (let x = -H; x < W + H; x += sp) { g.moveTo(x + off, 0); g.lineTo(x + off - H, H); g.moveTo(x - off, 0); g.lineTo(x - off + H, H); }
       g.stroke();
     }
-    if (fxL !== 'low') ambient(th ? th.ambient : 'dust', t, bh);
+    if (fxL !== 'low' && !scenery) ambient(th ? th.ambient : 'dust', t, bh);
     // vignette (THE UNSEEN brings its own darkness - its eyes live out at the edges)
     const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.hypot(W, H) * 0.6);
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, th && th.ambient === 'unseen' ? 'rgba(0,0,0,.15)' : 'rgba(0,0,0,.65)');
@@ -1840,13 +1847,13 @@
     g.save();
     const sk = shake * G.opt('shake');                                // 설정 - 화면 흔들림
     if (sk > 0) g.translate((Math.random() - 0.5) * sk * 10, (Math.random() - 0.5) * sk * 10);
-    drawBackground(t);
+    G.deep.tick(t); drawBackground(t);
     const quietSky = G.activeTheme && ['unseen', 'symphony', 'error', 'cuber', 'gods', 'null', 'dreamcore'].includes(G.activeTheme().ambient);     // THE UNSEEN keeps its dark: no weather painted over it (the weather itself still runs)
     if (!quietSky) G.weather.drawBack(g, W, H, t);
     G.biome.drawBack(g, W, H, t);                                    // a rare biome paints over the sky
     if (G.boss && G.boss.active) G.boss.draw(g, W, H, now);          // a boss fight replaces the crystal
     else if (G.state.level1.crystalGone) drawVoidWhereCrystalWas(t);
-    else { if (G.spirit) G.spirit.drawField(g, W, H, t, false); drawCrystal(t, now); if (G.spirit) G.spirit.drawField(g, W, H, t, true); }
+    else { if (G.spirit) G.spirit.drawField(g, W, H, t, false); drawCrystal(t, now); if (!G.cutscenes.active) G.deep.gauge(g, W, H, t); if (G.spirit) G.spirit.drawField(g, W, H, t, true); }
     drawParticles();
     if (!quietSky) G.weather.drawFront(g, W, H, t);
     G.biome.drawFront(g, W, H, t);
@@ -1858,7 +1865,7 @@
 
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    update(dt, now); if (!(G.spirit && G.spirit.busy())) render(now);   // a spirit's birth covers the whole screen
+    update(dt, now); if (!(G.spirit && G.spirit.busy()) && !G.star.busy()) render(now);   // a spirit's birth covers the whole screen
     requestAnimationFrame(frame);
   }
 

@@ -1,11 +1,10 @@
 /* AMETHYST - RARE BIOMES. Far rarer than weather and they cover every map at once.
-     CUBER STAGE : two 1억+ finds in a row. 15 min. luck x7, yellow drop +50%, every 10s a 3% shot
-                   at a 창세의 크리스탈, and the limited aura "Luff1004" - 1 in 1,000,000 per mining
-                   action, rolled with luck fixed at 1 (js/game.js roll).
-     THE HEAVEN  : 1 in 777 whenever a weather changes (if GLITCH didn't take it). 7 min. luck x7, and only
-                   1억+ minerals can drop (js/cutscenes/engine.js roll) - plus THE GODS, found nowhere else.
-     NULL        : 1 in 1000 whenever a weather changes, only on the 5th map and beyond. 13 min 13 s.
+     THE HEAVEN  : twelve DIFFERENT 1조+ minerals (the twelve gates). 7 min. luck x7, and only 1억+ minerals
+                   can drop (js/cutscenes/engine.js roll) - plus THE GODS, found nowhere else.
+     NULL        : ten million mining rolls that turned up nothing, on the 5th map and beyond. 13 min 13 s.
                    Its own mineral NULLSCAPES (js/cutscenes/nullscapes.js) drops nowhere else.
+                   Neither is luck any more: progress is kept in G.state.gate { heaven: {id: 1}, nul: n },
+                   shown in the biome guide, and starts over once the biome has opened.
      GLITCH      : 1 in 1000 whenever a weather changes. 9 min. luck x10, coins x14, no auto-mining,
                    every 19s a 3.12% shot at an 에러 크리스탈, and the 19 error minerals can drop.
    Biome minerals never appear in the codex. State: G.state.biome = { id, until, t0 } (null = none).
@@ -13,19 +12,15 @@
 (() => {
   const TAU = Math.PI * 2, fr = v => v - Math.floor(v);
   const D = G.data.biomes = {
-    cuber: { id: 'cuber', name: 'CUBER STAGE', ko: '큐버 스테이지', color: '#3af0ff', color2: '#ff3ad8', min: 15, luck: 7, coin: 1, yellow: 1.5,
-      gift: { every: 10, chance: 0.03, potion: 'genesis' },
-      how: '억대(1억 이상) 광물을 2연속으로 뽑으면 열립니다', fx: '럭 x7 · 옐로우 크리스탈 확률 +50% · 10초마다 3% 확률로 창세의 크리스탈',
-      extra: '한정 아우라 Luff1004 · 럭과 상관없이 100만분의 1' },
     glitch: { id: 'glitch', name: 'GLITCH', ko: '글리치', color: '#ff2a6a', color2: '#2affd0', min: 9, luck: 10, coin: 14, noAuto: true, chance: 0.001,
       gift: { every: 19, chance: 0.0312, potion: 'errorc' },
       how: '날씨가 바뀔 때마다 1000분의 1', fx: '럭 x10 · 코인 x14 · 자동 클릭 불가 · 19초마다 3.12% 확률로 에러 크리스탈',
       extra: '에러 광물 19종 (3분의 2가 억대)' },
-    heaven: { id: 'heaven', name: 'THE HEAVEN', ko: '천국', color: '#bfe6ff', color2: '#ffffff', min: 7, luck: 7, chance: 1 / 777, onlyOver: 1e8,
-      how: '날씨가 바뀔 때마다 777분의 1', fx: '1억 미만 광물은 나오지 않습니다 · 럭 x7',
+    heaven: { id: 'heaven', name: 'THE HEAVEN', ko: '천국', color: '#bfe6ff', color2: '#ffffff', min: 7, luck: 7, onlyOver: 1e8,
+      how: '서로 다른 1조 이상 광물 12종을 캐면 열립니다', prog: () => `${heavenN()} / ${HEAVEN_N}종`, k: () => heavenN() / HEAVEN_N, fx: '1억 미만 광물은 나오지 않습니다 · 럭 x7',
       extra: '한정 광물 THE GODS · 1 in 12,049,712,324' },
-    null: { id: 'null', name: 'NULL', ko: '널', color: '#ffffff', color2: '#7a7aff', min: 793 / 60, dur: '13분 13초', chance: 0.001, minZone: 4,
-      how: '5번째 맵부터 · 날씨가 바뀔 때마다 1000분의 1', fx: '땅도 하늘도 없는 곳 · 이곳에서만 NULLSCAPES',
+    null: { id: 'null', name: 'NULL', ko: '널', color: '#ffffff', color2: '#7a7aff', min: 793 / 60, dur: '13분 13초', minZone: 4,
+      how: '5번째 맵부터 · 아무 광물도 나오지 않은 채굴 1,000만 번', prog: () => `${G.fmtInt(gate().nul)} / ${G.fmtInt(NULL_N)}번`, k: () => gate().nul / NULL_N, fx: '땅도 하늘도 없는 곳 · 이곳에서만 NULLSCAPES',
       extra: '한정 광물 NULLSCAPES · 1 in 555,555,555,555' },
     /* the dream biomes: once a night, between 00:00 and 03:00 local time, DREAM opens for 45 minutes -
        or, 1 time in 30, LUCID DREAM, or 1 in 24, NIGHTMARE. No auto-mining in any of them. Each has its
@@ -44,7 +39,7 @@
   const now = () => Date.now();
   const current = () => { const b = G.state && G.state.biome; return b && D[b.id] && now() < b.until ? D[b.id] : null; };
   const left = () => { const b = current(); return b ? (G.state.biome.until - now()) / 1000 : 0; };
-  let streak = 0, giftAt = 0, pendingIntro = null;
+  let giftAt = 0, pendingIntro = null;
 
   function start(id) {
     if (!D[id] || current() || G.config.viewer) return false;
@@ -65,18 +60,31 @@
   }
 
   /* triggers */
+  const HEAVEN_N = 12, HEAVEN_ODDS = 1e12, NULL_N = 1e7;
+  const gate = () => { const s = G.state; if (!s.gate || typeof s.gate !== 'object') s.gate = {}; if (!s.gate.heaven) s.gate.heaven = {}; if (!(s.gate.nul >= 0)) s.gate.nul = 0; return s.gate; };
+  const heavenN = () => Object.keys(gate().heaven).length;
+  // progress never fills past the last step while another biome is up: the door opens as soon as it's gone
+  function tryGates() {
+    if (current() || !G.state.tutorialDone) return;
+    const q = gate();
+    if (heavenN() >= HEAVEN_N) { if (start('heaven')) { q.heaven = {}; G.save(); } }
+    else if (q.nul >= NULL_N && G.state.zone >= D.null.minZone) { if (start('null')) { q.nul = 0; G.save(); } }
+  }
   function onFind(def) {                       // every real find (js/game.js startCut)
-    if (!def || def.special || def.boss || def.biome) return;
-    if (def.odds >= 1e8) { streak++; if (streak >= 2) { streak = 0; start('cuber'); } }
-    else streak = 0;
+    if (!def || def.special || def.boss || def.biome || def.odds < HEAVEN_ODDS) return;
+    const q = gate(); if (q.heaven[def.id] || heavenN() >= HEAVEN_N) return;
+    q.heaven[def.id] = 1;
+    G.emit('toast', `천국의 문 ${heavenN()} / ${HEAVEN_N}`); tryGates();
+  }
+  function onMiss() {                          // a mining roll that found nothing (js/game.js roll)
+    if (G.state.zone < D.null.minZone) return;
+    const q = gate(); if (q.nul < NULL_N && ++q.nul === NULL_N) tryGates();
   }
   function onWeather(silent) {                 // every weather change (js/weather.js setWeather)
     if (silent || current()) return;
     if (Math.random() < D.glitch.chance) start('glitch');
-    else if (Math.random() < D.heaven.chance) start('heaven');
-    else if (G.state.zone >= D.null.minZone && Math.random() < D.null.chance) start('null');   // NULL only opens out on the 5th map and beyond
   }
-  // a biome's luck-blind mineral (CUBER STAGE's aura, LUCID DREAM's and NIGHTMARE's): its own roll per
+  // a biome's luck-blind mineral (LUCID DREAM's and NIGHTMARE's): its own roll per
   // mining action at exactly 1 in its odds
   function auraRoll() {
     const b = current(); if (!b) return null;
@@ -98,7 +106,7 @@
     if (!G.state || G.config.viewer) return;
     const s = G.state;
     if (s.biome && !current()) { end(); return; }
-    dreamCheck();
+    dreamCheck(); tryGates();
     const b = current(); if (!b || !b.gift) return;
     // the gift clock starts fresh after a reload (or a long sleep) - never a burst of catch-up rolls
     if (!giftAt || now() - giftAt > b.gift.every * 3000) giftAt = now();
@@ -125,41 +133,10 @@
   const paintBody = () => { const b = current(); for (const id in D) document.body.classList.toggle('biome-' + id, !!b && b.id === id); };
 
   /* ---------------- the world itself ---------------- */
-  function cube(g, x, y, s, ax, ay, col, a) {
-    const V = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]].map(([px, py, pz]) => {
-      let X = px, Y = py * Math.cos(ax) - pz * Math.sin(ax), Z = py * Math.sin(ax) + pz * Math.cos(ax);
-      const X2 = X * Math.cos(ay) + Z * Math.sin(ay), Z2 = -X * Math.sin(ay) + Z * Math.cos(ay), k = 1 / (1 + Z2 * 0.18);
-      return [x + X2 * s * k, y + Y * s * k];
-    });
-    g.strokeStyle = col; g.globalAlpha = a; g.beginPath();
-    [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(([i, j]) => { g.moveTo(V[i][0], V[i][1]); g.lineTo(V[j][0], V[j][1]); });
-    g.stroke(); g.globalAlpha = 1;
-  }
   function drawBack(g, W, H, t) {
     const b = current(); if (!b || G.config.viewer) return;
     const fx = G.opt('fx');
-    if (b.id === 'cuber') {
-      const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, 'rgba(4,2,20,.82)'); sky.addColorStop(0.62, 'rgba(30,6,50,.75)'); sky.addColorStop(1, 'rgba(2,10,24,.85)');
-      g.fillStyle = sky; g.fillRect(0, 0, W, H);
-      if (fx === 'low') return;
-      const hz = H * 0.62, vx = W / 2;
-      g.save(); g.globalCompositeOperation = 'lighter';
-      // neon sun on the horizon, sliced
-      const sr = Math.min(W, H) * 0.16, sg = g.createLinearGradient(0, hz - sr, 0, hz);
-      sg.addColorStop(0, 'rgba(255,90,220,.55)'); sg.addColorStop(1, 'rgba(255,200,90,.35)');
-      g.fillStyle = sg; g.beginPath(); g.arc(vx, hz, sr, Math.PI, TAU); g.fill();
-      g.globalCompositeOperation = 'destination-out';
-      for (let i = 0; i < 6; i++) g.fillRect(vx - sr, hz - sr * (0.1 + i * 0.13), sr * 2, sr * 0.03 * (1 + i * 0.4));
-      g.globalCompositeOperation = 'lighter';
-      // the grid floor rushing toward you
-      g.lineWidth = 1.2;
-      for (let i = 0; i < 18; i++) { const k = fr(i / 18 + t * 0.25), y = hz + (H - hz) * k * k; g.strokeStyle = `rgba(58,240,255,${0.08 + k * 0.45})`; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-      for (let i = -14; i <= 14; i++) { g.strokeStyle = `rgba(255,58,216,${0.25 - Math.abs(i) * 0.012})`; g.beginPath(); g.moveTo(vx + i * W * 0.02, hz); g.lineTo(vx + i * W * 0.22, H); g.stroke(); }
-      // wireframe cubes drifting on both sides
-      g.lineWidth = 1.6;
-      for (let i = 0; i < 6; i++) { const sd = i % 2 ? 1 : -1, x = vx + sd * W * (0.3 + (i % 3) * 0.08), y = H * (0.18 + (i % 3) * 0.13) + Math.sin(t * 0.8 + i) * 12; cube(g, x, y, Math.min(W, H) * (0.03 + (i % 3) * 0.012), t * (0.5 + i * 0.1), t * (0.7 + i * 0.13), i % 2 ? '#3af0ff' : '#ff3ad8', 0.7); }
-      g.restore();
-    } else if (b.night) {
+    if (b.night) {
       if (G.dreams) G.dreams.back(g, W, H, t, b.id); else { g.fillStyle = 'rgba(10,6,20,.8)'; g.fillRect(0, 0, W, H); }
     } else if (b.id === 'null') {
       if (G.n3 && G.n3.biomeBack) G.n3.biomeBack(g, W, H, t); else { g.fillStyle = 'rgba(0,0,2,.88)'; g.fillRect(0, 0, W, H); }
@@ -185,10 +162,6 @@
   }
   function drawFront(g, W, H, t) {
     const b = current(); if (!b || G.config.viewer || G.opt('fx') === 'low') return;
-    if (b.id === 'cuber') {
-      g.fillStyle = 'rgba(0,0,0,.08)'; for (let y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
-      return;
-    }
     if (b.id === 'null') { if (G.n3 && G.n3.biomeFront) G.n3.biomeFront(g, W, H, t); return; }
     if (b.night) { if (G.dreams) G.dreams.front(g, W, H, t, b.id); return; }
     if (b.id === 'heaven') {                   // a soft white veil, brightest at the edges
@@ -223,11 +196,11 @@
       <b>희귀 바이옴</b><p>날씨보다 훨씬 드물게 나타나 모든 맵을 덮는 특별한 세계입니다. 바이옴 한정 광물은 도감에 기록되지 않습니다.</p>
       ${Object.values(D).map(x => `<div class="biorow ${b && b.id === x.id ? 'on' : ''}" style="--bc:${x.color}">
         <div><b>${x.name}</b><small>${x.ko} · ${durOf(x)}</small></div>
-        <span>등장: ${x.how}</span><span>효과: ${x.fx}</span><span>${x.extra}</span></div>`).join('')}
+        <span>등장: ${x.how}</span>${x.prog ? `<span class="bioprog"><i style="width:${Math.min(100, x.k() * 100)}%"></i><b>${x.prog()}</b></span>` : ''}<span>효과: ${x.fx}</span><span>${x.extra}</span></div>`).join('')}
     </div>`;
   }
 
-  G.biome = { current, left, start, end, onFind, onWeather, auraRoll, drawBack, drawFront, infoHTML, list: D,
+  G.biome = { current, left, start, end, onFind, onMiss, onWeather, auraRoll, drawBack, drawFront, infoHTML, list: D,
     mul: kind => { const b = current(); return b ? (b[kind] || 1) : 1; },
     noAuto: () => { const b = current(); return !!(b && b.noAuto); } };
   G.on('ready', () => { paintBody(); setInterval(tick, 1000); });

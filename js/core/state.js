@@ -30,6 +30,8 @@ G.opt = key => {
     mats: {}, cauldron: {},          // resources gathered from the skies, and what's already in the cauldron per recipe (js/inventory.js)
     charms: {}, charmUntil: {}, autoCraft: {},   // luck charms held / running until (ms), and which recipes 자동 추가 is on for
     spirit: null,                    // 정령: eggs, the nest, spirits owned and following (js/spirits.js fills it in)
+    star: null,                      // 별 압축: hits gathered, stars waiting, the one being pressed (js/star.js fills it in)
+    gate: null,                      // THE HEAVEN's gates and NULL's empty rolls so far (js/biome.js)
     items: {},                       // 아이템 held: biome keys, sky calls, the hourglass (js/data/materials.js G.data.items)
     gear: { owned: {}, equipped: null, forge: null },   // gauntlets: held, worn, and the one on the forge { id, end, dur }
     dreamNight: '',                  // the night (local date) DREAM last opened - once a night, 00:00~03:00 (js/biome.js)
@@ -51,6 +53,7 @@ G.opt = key => {
     codexSeen: null,                 // minerals already looked at in the codex (anything found but not in here shows NEW)
     wx: {},                          // each region's current weather {id, until} (js/weather.js)
     bossKills: {},                   // bosses beaten, by id (js/boss.js)
+    bossDue: {},                     // a boss a film has let loose and that is still not beaten, by id (js/eclipse.js)
     settings: G.defaultSettings(),
     /* LEVEL 1 - the secret ARG-ish sequence gating the real 5th map (js/level1.js).
        gauge: 0..1 progress this run through the crystal-crack ending (resets each playthrough).
@@ -228,13 +231,14 @@ G.opt = key => {
       const paid = !!s.level1.keyPaid;
       return { rows, paid, met: paid || rows.every(r => r[0]), cost: q };
     },
+    zoneFound: i => G.cutscenes.inZone(i).filter(c => (G.state.codex[c.id] || {}).n > 0).length,
     /* does the player currently satisfy a zone's `unlock` requirement? */
     meetsUnlock(req) {
       if (!req) return true;
       if (req.type === 'divine') return this.divineFound() >= req.n;
       if (req.type === 'secret') return this.secretFound() >= req.n;
       if (req.type === 'level1') return G.state.level1.restored;
-      if (req.type === 'combo') return (!req.divine || this.divineFound() >= req.divine) && G.state.coins >= (req.coins || 0) && G.state.crystals >= (req.crystals || 0);
+      if (req.type === 'combo') return (!req.divine || this.divineFound() >= req.divine) && (!req.found || this.zoneFound(req.found.zone) >= req.found.n) && G.state.coins >= (req.coins || 0) && G.state.crystals >= (req.crystals || 0);
       return true;
     },
   };

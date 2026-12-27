@@ -273,6 +273,7 @@
           // several requirements at once (finds + coins + blue crystals) - every line shows its own progress
           const u = z.unlock, rows = [];
           if (u.divine) { const h = G.stats.divineFound(); rows.push([h >= u.divine, `억대 이상 광물 ${u.divine}종 발견 (${Math.min(h, u.divine)}/${u.divine})`]); }
+          if (u.found) { const h = G.stats.zoneFound(u.found.zone); rows.push([h >= u.found.n, `${G.data.zones[u.found.zone].name} 광물 ${u.found.n}종 발견 (${Math.min(h, u.found.n)}/${u.found.n})`]); }
           if (u.coins) rows.push([G.state.coins >= u.coins, `코인 ${G.fmt(u.coins)} 지불`]);
           if (u.crystals) rows.push([G.state.crystals >= u.crystals, `블루 크리스탈 ${G.fmt(u.crystals)} 지불`]);
           const met = rows.every(r => r[0]);
@@ -289,7 +290,7 @@
         return `<div class="card bevel zone ${cur ? 'on' : ''} ${owned ? '' : 'dim'}${card}" style="--zh:${z.hue}">
           <div class="depth"><b>${String(i + 1).padStart(2, '0')}</b></div>
           <div class="meta"><b>${name}</b><small>${card ? '' : z.en}</small>
-            <span>COIN x${z.coinMul} &nbsp;/&nbsp; 컷신 ${n}종</span>${z.noAutoRoll && (owned || next) ? '<span class="unlockreq note">자동 채굴로는 광물이 나오지 않습니다 · 직접 캐야 합니다</span>' : ''}${req || ''}</div>
+            <span>COIN x${z.coinMul} &nbsp;/&nbsp; 컷신 ${n}종</span>${z.noAutoRoll && !z.note && (owned || next) ? '<span class="unlockreq note">자동 채굴로는 광물이 나오지 않습니다 · 직접 캐야 합니다</span>' : ''}${z.note && (owned || next) ? `<span class="unlockreq note">${z.note}</span>` : ''}${req || ''}</div>
           <div class="side">${btn}</div></div>`;
       }).join('')}</div>`;
   }
@@ -318,7 +319,7 @@
     const s = G.state, luck = G.stats.luck(), Z = G.data.zones;
     if (codexZone < 0 || codexZone > Z.length + 1) codexZone = s.zone;
     // index Z.length = the SPECIAL shelf: the monthly event minerals, which belong to no map
-    const SP = Z.length, specials = () => G.cutscenes.list.filter(c => c.special || c.boss).sort((a, b) => (a.boss ? 99 : a.month) - (b.boss ? 99 : b.month));
+    const SP = Z.length, specials = () => G.cutscenes.list.filter(c => c.special || c.boss).sort((a, b) => (a.collab ? 120 : a.star ? 100 + a.star : a.boss ? 99 : a.month) - (b.collab ? 120 : b.star ? 100 + b.star : b.boss ? 99 : b.month));
     // index Z.length + 1 = the RARE BIOME shelf: a biome mineral only appears here once you've drawn it
     // (an undrawn biome mineral stays a secret from players)
     const BIO = Z.length + 1, showAllBio = G.config.viewer || G.config.unlockCodex;   // players see only what they've drawn; the codex-only link and local review mode see all
@@ -331,13 +332,13 @@
     const spChip = n => `<button class="chip bevel spchip ${codexZone === SP ? 'on' : ''}" data-cz="${SP}" style="--zh:45"><b>SP</b><span>${n}</span>${dot(SP)}</button>`;
     const chips = Z.map((z, i) => `<button class="chip bevel ${i === codexZone ? 'on' : ''} ${mapOpen(i) ? '' : 'off'}" data-cz="${i}" style="--zh:${z.hue}">
         <b>${String(i + 1).padStart(2, '0')}</b><span>${mapOpen(i) ? foundOf(i) + '/' + zc(i).length : '?'}</span>${dot(i)}</button>`).join('') + spChip(foundOf(SP) + '/' + zc(SP).length) + bioChip(showAllBio ? foundOf(BIO) + '/' + zc(BIO).length : foundOf(BIO));
-    const z = codexZone === SP ? { name: '스페셜', en: 'SPECIAL · 월별 이벤트 & 보스 처치 광물', hue: 45 }
-      : codexZone === BIO ? { name: '희귀 바이옴', en: showAllBio ? 'RARE BIOME · CUBER STAGE · GLITCH · THE HEAVEN 한정 광물' : 'RARE BIOME · 뽑으면 여기에 기록됩니다', hue: 185 } : Z[codexZone];
+    const z = codexZone === SP ? { name: '스페셜', en: 'SPECIAL · 월별 이벤트 · 보스 · 별 압축 · 콜라보 광물', hue: 45 }
+      : codexZone === BIO ? { name: '희귀 바이옴', en: showAllBio ? 'RARE BIOME · GLITCH · THE HEAVEN 한정 광물' : 'RARE BIOME · 뽑으면 여기에 기록됩니다', hue: 185 } : Z[codexZone];
     // 필터: 전체 / 발견 / 미발견 / NEW
     const keep = c => codexFilter === 'found' ? isFound(c) : codexFilter === 'unfound' ? !isFound(c) : codexFilter === 'new' ? isNew(c) : true;
     const L = zc(codexZone).filter(c => G.config.viewer || keep(c)), open = codexZone === SP || codexZone === BIO || mapOpen(codexZone);
-    const oddsTxt = c => c.special ? `SPECIAL · ${c.month}월 ${c.eventName} 한정` : c.boss ? `BOSS · ${c.bossName} 처치 보상`
-      : c.aura ? 'AURA · CUBER STAGE 한정 · 1 in 1,000,000 (럭 무시)' : c.biome ? `1 in ${G.fmtOdds(c.odds)} · ${(G.data.biomes[c.biome] || {}).name || c.biome} 한정`
+    const oddsTxt = c => c.special ? `SPECIAL · ${c.month}월 ${c.eventName} 한정` : c.collab ? `1 in ${G.fmtOdds(c.flat)} · ${G.data.weathers[c.wx].name} 날씨 전용` : c.star ? `별 압축 · ${c.star}단계에서 꺼낸 별` : c.boss ? `BOSS · ${c.bossName} 처치 보상`
+      : c.biome ? `1 in ${G.fmtOdds(c.odds)} · ${(G.data.biomes[c.biome] || {}).name || c.biome} 한정`
       : c.weather ? `1 in ${G.fmtOdds(c.odds)} · ${G.data.weathers[c.weather].name} 전용` : `1 in ${G.fmtOdds(c.odds)}`;
     // mutations this mineral has been found with
     const mutChips = rec => rec && rec.mut ? `<span class="mutchips">${Object.keys(rec.mut).map(k => { const m = G.data.mutations[k]; return m ? `<i style="--mc:${m.color}">${m.name} ×${rec.mut[k]}</i>` : ''; }).join('')}</span>` : '';
@@ -355,7 +356,7 @@
           body += `<div class="band" style="--tc:${t.color}"><i></i><b>${t.en}</b><span>${t.ko}</span><em>${G.config.viewer ? n.length + '종' : n.filter(x => (s.codex[x.id] || {}).n > 0).length + '/' + n.length}</em></div>`;
         }
         const rec = s.codex[c.id], seen = rec && rec.n > 0, ok = known(c), t = G.tiers[c.tierIdx];
-        const eff = Math.max(1, Math.ceil(c.odds / luck)), off = rec && rec.skip;
+        const eff = c.flat || Math.max(1, Math.ceil(c.odds / luck)), off = rec && rec.skip;
         if (G.config.viewer) {
           body += `<div class="card bevel" style="--tc:${t.color}"><div class="stripe"></div>
             <div class="meta"><b>${c.name}</b><span class="odds">${oddsTxt(c)}</span></div>
@@ -463,7 +464,7 @@
       toggle('floatText', '떠오르는 숫자', '채굴할 때 크리스탈 위로 떠오르는 +코인 · CRIT 글자') +
       seg('numFmt', '숫자 표기', `예시: ${[['short', '1.23M'], ['kr', '123만'], ['full', '1,230,000']].map(([, e]) => e).join(' / ')}`, [['short', '1.23M'], ['kr', '123만'], ['full', '전체 숫자']]);
     else if (setSec === 'theme') body = `<div class="sub">게임 전체의 색과 배경 분위기를 바꿉니다 · 한 번 얻으면 언제든 바꿔 쓸 수 있어요 · 업적 테마는 조건을 달성하면 열려요 · 보유 크리스탈 <b class="cy">${G.fmtInt(G.state.crystals)}</b></div>` +
-      G.data.themes.map(t => {
+      G.data.themes.filter(t => !t.gone || G.state.themesOwned[t.id]).map(t => {
         const own = G.state.themesOwned[t.id], using = G.state.theme === t.id, trying = G.isPreviewing && G.isPreviewing(t.id);
         const [bg, acc, btn] = t.preview;
         const btns = using ? '<button class="buy bevel small max" disabled><span>사용 중</span></button>'

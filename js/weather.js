@@ -52,12 +52,12 @@
   }
 
   /* ---------------- announcement for rare skies ---------------- */
-  const RARE = ['meteor', 'lightning', 'rainbow', 'solar', 'moonlight', 'sandstorm', 'eruption', 'voidstorm', 'starflux', 'rift', 'radio', 'acid'];
+  const RARE = ['meteor', 'lightning', 'rainbow', 'solar', 'moonlight', 'sandstorm', 'eruption', 'voidstorm', 'starflux', 'rift', 'radio', 'acid', 'oasis', 'worldfall'];
   function announce(w) {
     const el = document.getElementById('wxAnnounce');
     if (!el) return;
     if (!RARE.includes(w.id)) { G.emit('toast', `날씨가 바뀌었습니다 · ${w.name}`); return; }
-    const big = ['solar', 'moonlight', 'rainbow', 'sandstorm', 'eruption', 'voidstorm'].includes(w.id);
+    const big = ['solar', 'moonlight', 'rainbow', 'sandstorm', 'eruption', 'voidstorm', 'oasis', 'worldfall'].includes(w.id);
     el.className = big ? 'big' : '';
     el.style.setProperty('--wc', w.color);
     el.innerHTML = `<small>${big ? 'RARE WEATHER' : 'WEATHER'}</small><b>${w.name}</b><span>${w.desc}</span>`;
@@ -246,7 +246,86 @@
     starwind(g, W, H, t) { g.fillStyle = 'rgba(12,8,30,.3)'; g.fillRect(0, 0, W, H); clouds(g, W * 2, H, t * 3, '160,140,255', 7, H * 0.15, 0.08); },
   });
   let boltAt = 0, boltSeed = 0;
+  /* ---- the two skies of the 콜라보 films ---- */
+  const h1 = i => fr(Math.sin(i * 127.1 + 3.7) * 43758.5453);
+  const sheet = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
+  let CITY = null, PALM = null;
+  // the other world's city, painted once and hung upside down from the top of the screen
+  const city = () => CITY || (CITY = sheet(1600, 420, q => { q.translate(800, 420); q.scale(600, 600); G.eclipseArt.town(q, 1, 0.4); }));
+  const palm = () => PALM || (PALM = sheet(300, 400, q => {
+    q.strokeStyle = '#1c0c12'; q.lineCap = 'round';
+    for (let i = 0; i < 24; i++) { const a = i / 24, b = (i + 1) / 24, X = v => 120 + 40 * v * v, Y = v => 396 - v * 270; q.lineWidth = 15 - a * 7; q.beginPath(); q.moveTo(X(a), Y(a)); q.lineTo(X(b), Y(b)); q.stroke(); }
+    for (let i = 0; i < 9; i++) {
+      const a = -Math.PI * (0.02 + i / 8 * 0.96), L = 118 + (i % 3) * 14, ex = 160 + Math.cos(a) * L, ey = 126 + Math.sin(a) * L * 0.55 + 46, mx = 160 + Math.cos(a) * L * 0.55, my = 126 + Math.sin(a) * L * 0.95 - 16;
+      q.lineWidth = 4; q.beginPath(); q.moveTo(160, 126); q.quadraticCurveTo(mx, my, ex, ey); q.stroke();
+      q.lineWidth = 2.6;
+      for (let j = 2; j < 17; j++) { const v = j / 17, x = (1 - v) ** 2 * 160 + 2 * v * (1 - v) * mx + v * v * ex, y = (1 - v) ** 2 * 126 + 2 * v * (1 - v) * my + v * v * ey, l = 34 * Math.sin(Math.PI * Math.min(1, v * 0.85 + 0.15)); q.beginPath(); q.moveTo(x, y); q.lineTo(x + Math.cos(a) * l * 0.5 - 3, y + l); q.moveTo(x, y); q.lineTo(x + Math.cos(a) * l * 0.8 + 3, y + l * 0.6); q.stroke(); }
+    }
+  }));
+  const BEAT = 7;                                       // the worlds touch every 7 seconds
+  const touch = t => { const L = fr(t / BEAT) * BEAT; return { L, hit: Math.exp(-L * 1.6), n: Math.floor(t / BEAT) }; };
+  Object.assign(BACK, {
+    oasis(g, W, H, t) {
+      const m = Math.min(W, H), hz = H * 0.66, sx = W * 0.5, sy = hz - m * 0.13, sr = m * 0.2;
+      let gr = g.createLinearGradient(0, 0, 0, hz); gr.addColorStop(0, 'rgba(36,18,66,.72)'); gr.addColorStop(0.5, 'rgba(168,58,92,.6)'); gr.addColorStop(0.85, 'rgba(255,140,70,.66)'); gr.addColorStop(1, 'rgba(255,214,140,.8)');
+      g.fillStyle = gr; g.fillRect(0, 0, W, hz);
+      for (let i = 0; i < 46; i++) { g.fillStyle = `rgba(255,244,220,${(0.25 + 0.5 * h1(i)) * (0.55 + 0.45 * Math.sin(t * 1.4 + i * 2))})`; g.fillRect(h1(i + 50) * W, h1(i + 90) * H * 0.32, 1.6, 1.6); }
+      g.save(); g.globalCompositeOperation = 'lighter'; glow(g, sx, sy, m * 0.75, 'rgba(255,170,80,A)', 0.42); g.restore();
+      // the sun, sliced by the heat
+      g.save(); g.beginPath(); g.rect(0, 0, W, hz); g.clip();
+      gr = g.createLinearGradient(0, sy - sr, 0, sy + sr); gr.addColorStop(0, '#fff3c8'); gr.addColorStop(1, '#ff7a3c'); g.fillStyle = gr;
+      for (let y = -sr; y < sr; y += 3) { const q = (y + sr) / (sr * 2), w = Math.sqrt(sr * sr - y * y), o = Math.sin(y * 0.16 - t * 2.4) * q * q * sr * 0.07; if (q > 0.55 && fr((y + sr) / (sr * 0.17) - t * 0.25) < (q - 0.55) * 0.9) continue; g.fillRect(sx - w + o, sy + y, w * 2, 3.4); }
+      g.restore();
+      const dune = (y0, amp, f, ph, c0, c1) => { const b = g.createLinearGradient(0, y0 - amp, 0, H); b.addColorStop(0, c0); b.addColorStop(1, c1); g.fillStyle = b; g.beginPath(); g.moveTo(0, H); for (let i = 0; i <= 40; i++) { const x = i / 40; g.lineTo(x * W, y0 - amp * (0.5 + 0.5 * Math.sin(x * f + ph)) - amp * 0.25 * Math.sin(x * f * 2.3 + ph)); } g.lineTo(W, H); g.fill(); };
+      g.fillStyle = '#c86a48'; g.fillRect(0, hz - 1, W, H - hz + 1); dune(hz + m * 0.02, m * 0.07, 6, 0.6, '#d8784a', '#7a3040'); dune(hz + m * 0.05, m * 0.045, 9, 2.4, '#a84a42', '#4a1c34');
+      // the pool, holding the sun
+      const py = hz + m * 0.15, pw = Math.min(W * 0.46, m * 0.72), ph = m * 0.085;
+      g.save(); g.beginPath(); g.ellipse(sx, py, pw, ph, 0, 0, TAU); g.fillStyle = '#2a1020'; g.fill(); g.beginPath(); g.ellipse(sx, py + 2, pw * 0.975, ph * 0.94, 0, 0, TAU); g.clip();
+      gr = g.createLinearGradient(0, py - ph, 0, py + ph); gr.addColorStop(0, '#ffb070'); gr.addColorStop(0.45, '#4aa8a8'); gr.addColorStop(1, '#0c4a62'); g.fillStyle = gr; g.fillRect(sx - pw, py - ph, pw * 2, ph * 2);
+      for (let i = 0; i < 22; i++) { const q = i / 22, w = sr * (1.05 - q * 0.5) * (0.6 + 0.4 * Math.sin(t * 2.2 + i * 1.9)); g.fillStyle = `rgba(255,236,180,${0.75 * (1 - q * 0.7)})`; g.fillRect(sx - w + Math.sin(t * 1.7 + i) * 6, py - ph + q * ph * 2, w * 2, Math.max(1, ph * 0.045)); }
+      g.restore();
+      const P = palm(), tree = (x, y, s, fl, i) => { g.save(); g.translate(x, y); g.rotate(Math.sin(t * 0.8 + i) * 0.018); g.scale(fl ? -s : s, s); g.drawImage(P, -120, -396); g.restore(); };
+      const s = m / 900; tree(sx - pw * 0.98, py + ph * 0.25, s * 1.05, false, 0); tree(sx - pw * 1.16, py + ph * 0.7, s * 0.78, true, 1); tree(sx + pw * 1.0, py + ph * 0.35, s * 1.15, true, 2); tree(sx + pw * 0.86, py - ph * 0.35, s * 0.66, false, 3);
+    },
+    worldfall(g, W, H, t) {
+      const A = G.eclipseArt; if (!A) return;
+      const m = Math.min(W, H), { L, hit, n } = touch(t), sink = 0.5 - 0.5 * Math.cos(t * 0.35);
+      let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(30,6,58,.86)'); gr.addColorStop(0.5, 'rgba(96,24,120,.55)'); gr.addColorStop(1, 'rgba(255,96,40,.34)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      // the other world, far too close
+      const R = Math.max(W * 0.34, m * 0.56), wx = W * 0.5 + Math.sin(t * 0.11) * W * 0.02, wy = -R * (0.42 - sink * 0.1) + hit * m * 0.012;
+      g.save(); g.globalCompositeOperation = 'lighter'; glow(g, wx, wy, R * 1.7, 'rgba(200,100,255,A)', 0.45 + hit * 0.25); g.restore();
+      g.save(); g.translate(wx, wy); g.rotate(3.87 + Math.sin(t * 0.05) * 0.2); g.drawImage(A.world(1), -R, -R, R * 2, R * 2); g.restore();
+      // where it presses on our sky: a burning rim
+      g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+      for (const [w, c] of [[m * 0.03, `rgba(255,110,60,${0.12 + hit * 0.25})`], [m * 0.01, `rgba(255,190,130,${0.35 + hit * 0.4})`], [m * 0.003, 'rgba(255,248,225,.9)']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(wx, wy, R, 0.12, Math.PI - 0.12); g.stroke(); }
+      // the sky splits from the point of contact
+      const x0 = wx, y0 = wy + R;
+      for (let k = 0; k < 7; k++) {
+        const grow = Math.min(1, L * 2.2), a0 = 0.2 + k / 6 * (Math.PI - 0.4); let a = a0, x = x0 + Math.cos(a0) * R * 0.35, y = wy + Math.sqrt(Math.max(0, R * R - (x - wx) ** 2)); const p = [[x, y]];
+        for (let s = 0; s < 12 * grow; s++) { a = a0 + (h1(n * 31 + k * 13 + s) - 0.5) * 1.5; x += Math.cos(a) * m * 0.045; y += Math.sin(a) * m * 0.045; p.push([x, y]); }
+        for (const [w, c] of [[7, `rgba(210,90,255,${0.3 * hit + 0.05})`], [1.6, `rgba(255,240,255,${0.8 * hit + 0.1})`]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); p.forEach((q, j) => (j ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke(); }
+      }
+      for (let i = 0; i < 2; i++) { const q = (L - i * 0.35) / 2.2; if (q > 0 && q < 1) { g.strokeStyle = `rgba(255,220,190,${(1 - q) * 0.5})`; g.lineWidth = m * 0.02 * (1 - q) + 1; g.beginPath(); g.ellipse(x0, y0, q * W * 0.75, q * m * 0.3, 0, 0, TAU); g.stroke(); } }
+      g.restore();
+      // its city hangs over ours
+      const C = city(), cw = Math.max(W * 1.08, m * 1.5), ch = cw * 420 / 1600; g.save(); g.translate(W / 2 + Math.sin(t * 34) * hit * 3, -ch * (0.12 - sink * 0.1)); g.scale(-1, -1); g.globalAlpha *= 0.94; g.drawImage(C, -cw / 2, -ch, cw, ch); g.restore();
+    },
+  });
   const FRONT = {
+    oasis(g, W, H, t) {
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 46; i++) { const k = fr(h1(i) + t * (0.02 + h1(i + 7) * 0.03)), x = fr(h1(i + 20) + t * 0.012) * W, y = H * (1 - k), s = 1 + h1(i + 40) * 2.2; g.fillStyle = `rgba(255,214,140,${Math.sin(k * Math.PI) * 0.6})`; g.fillRect(x + Math.sin(t + i) * 12, y, s, s); }
+      g.restore();
+    },
+    worldfall(g, W, H, t) {
+      const { hit } = touch(t), m = Math.min(W, H);
+      // everything loose here is falling up
+      for (let i = 0; i < 48; i++) {
+        const a = h1(i), k = fr(h1(i + 60) + t * (0.03 + a * 0.07)), s = m * (0.003 + a * a * 0.014); g.save(); g.globalAlpha *= Math.sin(k * Math.PI);
+        g.translate(h1(i + 120) * W, H * (1.05 - k * 1.1)); g.rotate(t * (a - 0.5) * 3 + i); g.fillStyle = ['#2a1238', '#54246e', '#ff9a5a', '#d890ff'][i % 4]; g.beginPath(); g.moveTo(-s, -s * 0.5); g.lineTo(s * 0.7, -s); g.lineTo(s, s * 0.7); g.lineTo(-s * 0.4, s); g.fill(); g.restore();
+      }
+      if (hit > 0.05) { g.fillStyle = `rgba(255,210,235,${hit * 0.13})`; g.fillRect(0, 0, W, H); }
+    },
     rain(g, W, H, t) { streaks(g, W, H, t, 90, 'rgba(170,215,255,.35)', 22, 1.75, 1.3, 1.2); },
     lightning(g, W, H, t) {
       streaks(g, W, H, t, 110, 'rgba(170,190,255,.3)', 26, 1.8, 1.6, 1.2);
@@ -473,7 +552,7 @@
       ${m ? `<div class="wxm" style="--mc:${m.color}"><span>변이</span><b>${m.name}</b><i>1천만대 이상 · ${Math.round(m.chance * 100)}% · 보상 x${m.mul}</i></div>` : '<div class="wxm off"><span>변이</span><b>없음</b></div>'}
       ${bossUp ? '<button class="buy bevel wxboss" data-wxboss="1"><span>보스에 맞서기</span></button>' : ''}
       <div class="wxtable">${Object.keys(table).filter(k => table[k] > 0).map(k => `<span style="--c:${D.weathers[k].color}" class="${k === w.id ? 'on' : ''}">${D.weathers[k].name}<i>${(table[k] / tot * 100).toFixed(table[k] / tot < 0.01 ? 1 : 0)}%</i></span>`).join('')}</div>
-      ${G.config.dev ? `<div class="wxdev"><small>DEV · 날씨 바꾸기</small><button data-bioset="cuber">▶ CUBER STAGE</button><button data-bioset="glitch">▶ GLITCH</button><button data-bioset="heaven">▶ THE HEAVEN</button><button data-bioset="null">▶ NULL</button><button data-bioset="dream">▶ DREAM</button><button data-bioset="lucid">▶ LUCID DREAM</button><button data-bioset="nightmare">▶ NIGHTMARE</button>${Object.keys(table).map(k => `<button data-wxset="${k}">${D.weathers[k].name}</button>`).join('')}${reg.night ? Object.keys(reg.night).filter(k => !table[k]).map(k => `<button data-wxset="${k}">${D.weathers[k].name}</button>`).join('') : ''}</div>` : ''}`;
+      ${G.config.dev ? `<div class="wxdev"><small>DEV · 날씨 바꾸기</small><button data-bioset="glitch">▶ GLITCH</button><button data-bioset="heaven">▶ THE HEAVEN</button><button data-bioset="null">▶ NULL</button><button data-bioset="dream">▶ DREAM</button><button data-bioset="lucid">▶ LUCID DREAM</button><button data-bioset="nightmare">▶ NIGHTMARE</button>${Object.keys(table).map(k => `<button data-wxset="${k}">${D.weathers[k].name}</button>`).join('')}${reg.night ? Object.keys(reg.night).filter(k => !table[k]).map(k => `<button data-wxset="${k}">${D.weathers[k].name}</button>`).join('') : ''}</div>` : ''}`;
     pop.hidden = false; void pop.offsetWidth; pop.classList.add('show');
   }
   function closePop() { pop.classList.remove('show'); setTimeout(() => { if (!pop.classList.contains('show')) pop.hidden = true; }, 200); }
