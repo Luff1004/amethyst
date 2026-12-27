@@ -453,7 +453,11 @@
       seg('cutVolume', '컷신 소리', '광물이 등장할 때 나오는 연출 음악과 효과음 크기', VOL) +
       toggle('sndMine', '채굴 효과음', '크리스탈을 칠 때의 타격음 · 코인 소리 · 치명타 · 파쇄음') +
       toggle('sndUi', '버튼 효과음', '탭 이동, 구매, 실패할 때 나는 소리') +
-      toggle('bgMute', '백그라운드에서 소리 끄기', '다른 앱이나 탭으로 가면 소리를 멈추고, 돌아오면 다시 켭니다');
+      toggle('bgMute', '백그라운드에서 소리 끄기', '다른 앱이나 탭으로 가면 소리를 멈추고, 돌아오면 다시 켭니다') +
+      (G.music && window.indexedDB && !G.config.viewer ? `<div class="sub">내 노래 파일 · 가지고 있는 mp3를 고르면 그 컷신에서 진짜 노래가 나옵니다 · 파일은 이 기기에만 저장되고 어디에도 올라가지 않습니다</div>` + G.music.songs.list().map(x => {
+        const m = x.mine, b = (act, label, c = '') => `<button class="buy bevel small ${c}" data-song="${x.src}" data-songact="${act}"><span>${label}</span></button>`;
+        return `<div class="card bevel setcard"><div class="meta"><b>${x.title}</b><span>${m ? `${String(m.name).replace(/[&<>"]/g, '')} · 박자 조절 ${m.adj > 0 ? '+' : ''}${(m.adj || 0).toFixed(1)}초` : '넣은 파일 없음'}</span>${m ? `<div class="songadj">${b('-0.5', '-0.5초')}${b('-0.1', '-0.1초')}${b('0.1', '+0.1초')}${b('0.5', '+0.5초')}</div>` : ''}</div><div class="side">${m ? b('del', '빼기') : b('pick', '파일 고르기', 'ready')}</div></div>`;
+      }).join('') : '');
     else if (setSec === 'screen') body =
       seg('fx', '이펙트 (렉 줄이기)', '화면 효과의 양 · 보통: 날씨 앞쪽 효과(비·눈 등)와 배경 격자를 끔 · 적게: 날씨 연출·배경 움직임·변이 효과를 끄고 파티클을 크게 줄임 · 렉이 걸리면 "적게"로 바꿔보세요',
         [['high', '많이'], ['mid', '보통'], ['low', '적게']]) +
@@ -753,6 +757,7 @@
   }
 
   G.on('change', render);
+  G.on('songs', () => render(true));
   panel.addEventListener('input', ev => {
     if (!ev.target.matches('[data-cxq]')) return;
     codexQuery = ev.target.value; applySearch();

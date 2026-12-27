@@ -2192,3 +2192,4 @@ body.bossing #upBanner { display: none; }
 .ubart.oasis i { left: calc(50% - 34px); top: 12px; width: 68px; height: 68px; background: linear-gradient(#fff3c8, #ff7a3c); box-shadow: 0 0 40px #ffb060; clip-path: inset(-40px -40px 3px -40px); }
 .ubart.worldfall i { left: calc(50% - 90px); top: -118px; width: 180px; height: 180px; background: radial-gradient(circle at 50% 85%, #e6b0ff, #6a2ab0 55%, #1a0638); box-shadow: 0 4px 26px #ff9a70, 0 1px 0 2px #fff0dc; }
 @media (max-width: 520px) { #upBanner { grid-template-columns: 2fr 3fr; } .ub { height: 36px; padding: 0 6px 0 40px; } .ub b { font-size: 11px; } .ub small { font-size: 8px; } .ub.oasis i { left: 7px; top: 6px; width: 24px; height: 24px; } .ub.worldfall i { left: 0; width: 36px; height: 36px; top: -16px; } }
+.songadj { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
