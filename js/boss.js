@@ -586,7 +586,7 @@
     function close() { previewing = false; el.classList.remove('show'); setTimeout(() => { el.hidden = true; }, 300); }
   }
 
-  function start(id, opt = {}) {
+  function start(id) {
     const def = BOSSES[id];
     if (!def || B) return;
     G.ui && G.ui.closePanel();
@@ -594,7 +594,6 @@
     B = { def, kind: KINDS[id], hp: def.hp, max: def.hp, phase: 1, t0: now() + 3400, paused: 0, W, H, combo: 0, maxCombo: 0, perfect: 0, good: 0, miss: 0, dealt: 0,
       pops: [], sparks: [], flash: 0, lastBeat: -1, intro: now(), over: null };
     B.kind.init();
-    B.practice = !!opt.practice;
     document.body.classList.add('bossing');
     G.boss.active = true;
     G.audio.blackout && G.audio.blackout(7);
@@ -604,9 +603,7 @@
     if (B.over) return;
     B.over = { win: true, at: now() };
     G.audio.shatter && G.audio.shatter('glass'); G.audio.blast(7); G.game.shake(1); G.game.flash(0.6);
-    if (B.def.weather !== false) { const inst = G.weather.instance(); if (inst) inst.bossDone = true; }
-    if (B.practice) { B.prize = 0; return; }                 // 연습전: nothing is paid and nothing is counted
-    if (G.state.bossDue) delete G.state.bossDue[B.def.id];
+    const inst = G.weather.instance(); if (inst) inst.bossDone = true;
     G.state.bossKills = G.state.bossKills || {}; G.state.bossKills[B.def.id] = (G.state.bossKills[B.def.id] || 0) + 1;
     B.prize = Math.floor(G.stats.clickValue() * 40000 * (1 + B.maxCombo / 100));
     G.addCoins(B.prize); G.save();
@@ -617,11 +614,10 @@
     G.audio.deny(); G.game.shake(0.6);
   }
   function finish() {
-    const won = B.over.win && !B.practice, def = B.def;
+    const won = B.over.win, def = B.def;
     B = null; G.boss.active = false;
     document.body.classList.remove('bossing');
     G.emit('change');
-    G.emit('boss:end', { def, won });
     if (won) { const cd = G.cutscenes.byId[def.cut]; if (cd) setTimeout(() => G.game.grantCut(cd), 300); }
   }
   function grade() { const tot = B.perfect + B.good + B.miss || 1, acc = (B.perfect + B.good * 0.6) / tot; return { acc, g: acc > 0.95 ? 'S' : acc > 0.85 ? 'A' : acc > 0.7 ? 'B' : acc > 0.5 ? 'C' : 'D' }; }
@@ -701,12 +697,12 @@
         g.font = `900 ${Math.min(52, W * 0.11)}px system-ui,"Malgun Gothic",sans-serif`; g.fillStyle = B.over.win ? B.def.color : '#8a8aa0';
         g.fillText(B.over.win ? 'BOSS DEFEATED' : 'TIME UP', W / 2, H * 0.34);
         g.font = '700 15px system-ui,"Malgun Gothic",sans-serif'; g.fillStyle = '#ddd';
-        g.fillText(B.over.win ? `${B.def.name}을(를) 쓰러뜨렸다` : B.def.lost ? B.def.lost : `${B.def.name}이(가) 모래 속으로 사라졌다`.replace('모래 속으로', B.def.id === 'crawler' ? '모래 속으로' : '공허 속으로'), W / 2, H * 0.34 + 30);
+        g.fillText(B.over.win ? `${B.def.name}을(를) 쓰러뜨렸다` : `${B.def.name}이(가) 모래 속으로 사라졌다`.replace('모래 속으로', B.def.id === 'crawler' ? '모래 속으로' : '공허 속으로'), W / 2, H * 0.34 + 30);
         g.font = '900 72px ui-monospace,monospace'; g.fillStyle = '#fff'; g.fillText(gr.g, W / 2, H * 0.52);
         g.font = '700 13px ui-monospace,monospace'; g.fillStyle = '#cfc6ea';
         g.fillText(`정확도 ${(gr.acc * 100).toFixed(1)}%   ·   최대 콤보 ${B.maxCombo}`, W / 2, H * 0.58);
         g.fillText(`PERFECT ${B.perfect}   GOOD ${B.good}   MISS ${B.miss}`, W / 2, H * 0.58 + 22);
-        if (B.over.win) { g.fillStyle = '#ffd766'; g.font = '800 20px ui-monospace,monospace'; g.fillText(B.practice ? '연습전  ·  보상 없음' : `+ ${G.fmt(B.prize)} 코인  ·  보스 광물 획득`, W / 2, H * 0.67); }
+        if (B.over.win) { g.fillStyle = '#ffd766'; g.font = '800 20px ui-monospace,monospace'; g.fillText(`+ ${G.fmt(B.prize)} 코인  ·  보스 광물 획득`, W / 2, H * 0.67); }
         g.fillStyle = `rgba(255,255,255,${0.5 + 0.5 * Math.sin(n / 250)})`; g.font = '700 13px system-ui,"Malgun Gothic",sans-serif'; g.fillText('탭해서 계속', W / 2, H * 0.78);
         g.globalAlpha = 1;
         B.canClose = true;
@@ -730,9 +726,6 @@
   });
 
   G.boss = { active: false, available, prompt, start, draw, tap, list: BOSSES, debug: () => B };
-  // for a boss that lives in its own file (js/eclipse.js)
-  G.boss.add = (def, kind) => { BOSSES[def.id] = def; KINDS[def.id] = kind; };
-  G.boss.kit = { T, now, hurt, heal, missed, hitFx, popText, phaseBanner, get B() { return B; } };
   G.on('weather', () => { setTimeout(() => prompt(false), 4600); });
   G.on('zone', () => setTimeout(() => prompt(false), 800));
   G.on('ready', () => setTimeout(() => prompt(false), 2500));

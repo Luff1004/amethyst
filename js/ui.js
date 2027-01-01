@@ -319,7 +319,7 @@
     const s = G.state, luck = G.stats.luck(), Z = G.data.zones;
     if (codexZone < 0 || codexZone > Z.length + 1) codexZone = s.zone;
     // index Z.length = the SPECIAL shelf: the monthly event minerals, which belong to no map
-    const SP = Z.length, specials = () => G.cutscenes.list.filter(c => c.special || c.boss).sort((a, b) => (a.collab ? 120 : a.star ? 100 + a.star : a.boss ? 99 : a.month) - (b.collab ? 120 : b.star ? 100 + b.star : b.boss ? 99 : b.month));
+    const SP = Z.length, specials = () => G.cutscenes.list.filter(c => c.special || c.boss).sort((a, b) => (a.star ? 100 + a.star : a.boss ? 99 : a.month) - (b.star ? 100 + b.star : b.boss ? 99 : b.month));
     // index Z.length + 1 = the RARE BIOME shelf: a biome mineral only appears here once you've drawn it
     // (an undrawn biome mineral stays a secret from players)
     const BIO = Z.length + 1, showAllBio = G.config.viewer || G.config.unlockCodex;   // players see only what they've drawn; the codex-only link and local review mode see all
@@ -337,7 +337,7 @@
     // 필터: 전체 / 발견 / 미발견 / NEW
     const keep = c => codexFilter === 'found' ? isFound(c) : codexFilter === 'unfound' ? !isFound(c) : codexFilter === 'new' ? isNew(c) : true;
     const L = zc(codexZone).filter(c => G.config.viewer || keep(c)), open = codexZone === SP || codexZone === BIO || mapOpen(codexZone);
-    const oddsTxt = c => c.special ? `SPECIAL · ${c.month}월 ${c.eventName} 한정` : c.collab ? `1 in ${G.fmtOdds(c.flat)} · ${G.data.weathers[c.wx].name} 날씨 전용` : c.star ? `별 압축 · ${c.star}단계에서 꺼낸 별` : c.boss ? `BOSS · ${c.bossName} 처치 보상`
+    const oddsTxt = c => c.special ? `SPECIAL · ${c.month}월 ${c.eventName} 한정` : c.star ? `별 압축 · ${c.star}단계에서 꺼낸 별` : c.boss ? `BOSS · ${c.bossName} 처치 보상`
       : c.biome ? `1 in ${G.fmtOdds(c.odds)} · ${(G.data.biomes[c.biome] || {}).name || c.biome} 한정`
       : c.weather ? `1 in ${G.fmtOdds(c.odds)} · ${G.data.weathers[c.weather].name} 전용` : `1 in ${G.fmtOdds(c.odds)}`;
     // mutations this mineral has been found with
@@ -356,7 +356,7 @@
           body += `<div class="band" style="--tc:${t.color}"><i></i><b>${t.en}</b><span>${t.ko}</span><em>${G.config.viewer ? n.length + '종' : n.filter(x => (s.codex[x.id] || {}).n > 0).length + '/' + n.length}</em></div>`;
         }
         const rec = s.codex[c.id], seen = rec && rec.n > 0, ok = known(c), t = G.tiers[c.tierIdx];
-        const eff = c.flat || Math.max(1, Math.ceil(c.odds / luck)), off = rec && rec.skip;
+        const eff = Math.max(1, Math.ceil(c.odds / luck)), off = rec && rec.skip;
         if (G.config.viewer) {
           body += `<div class="card bevel" style="--tc:${t.color}"><div class="stripe"></div>
             <div class="meta"><b>${c.name}</b><span class="odds">${oddsTxt(c)}</span></div>
@@ -453,11 +453,7 @@
       seg('cutVolume', '컷신 소리', '광물이 등장할 때 나오는 연출 음악과 효과음 크기', VOL) +
       toggle('sndMine', '채굴 효과음', '크리스탈을 칠 때의 타격음 · 코인 소리 · 치명타 · 파쇄음') +
       toggle('sndUi', '버튼 효과음', '탭 이동, 구매, 실패할 때 나는 소리') +
-      toggle('bgMute', '백그라운드에서 소리 끄기', '다른 앱이나 탭으로 가면 소리를 멈추고, 돌아오면 다시 켭니다') +
-      (G.music && window.indexedDB && !G.config.viewer ? `<div class="sub">내 노래 파일 · 가지고 있는 mp3를 고르면 그 컷신에서 진짜 노래가 나옵니다 · 파일은 이 기기에만 저장되고 어디에도 올라가지 않습니다</div>` + G.music.songs.list().map(x => {
-        const m = x.mine, b = (act, label, c = '') => `<button class="buy bevel small ${c}" data-song="${x.src}" data-songact="${act}"><span>${label}</span></button>`;
-        return `<div class="card bevel setcard"><div class="meta"><b>${x.title}</b><span>${m ? `${String(m.name).replace(/[&<>"]/g, '')} · 박자 조절 ${m.adj > 0 ? '+' : ''}${(m.adj || 0).toFixed(1)}초` : '넣은 파일 없음'}</span>${m ? `<div class="songadj">${b('-0.5', '-0.5초')}${b('-0.1', '-0.1초')}${b('0.1', '+0.1초')}${b('0.5', '+0.5초')}</div>` : ''}</div><div class="side">${m ? b('del', '빼기') : b('pick', '파일 고르기', 'ready')}</div></div>`;
-      }).join('') : '');
+      toggle('bgMute', '백그라운드에서 소리 끄기', '다른 앱이나 탭으로 가면 소리를 멈추고, 돌아오면 다시 켭니다');
     else if (setSec === 'screen') body =
       seg('fx', '이펙트 (렉 줄이기)', '화면 효과의 양 · 보통: 날씨 앞쪽 효과(비·눈 등)와 배경 격자를 끔 · 적게: 날씨 연출·배경 움직임·변이 효과를 끄고 파티클을 크게 줄임 · 렉이 걸리면 "적게"로 바꿔보세요',
         [['high', '많이'], ['mid', '보통'], ['low', '적게']]) +
@@ -757,7 +753,6 @@
   }
 
   G.on('change', render);
-  G.on('songs', () => render(true));
   panel.addEventListener('input', ev => {
     if (!ev.target.matches('[data-cxq]')) return;
     codexQuery = ev.target.value; applySearch();

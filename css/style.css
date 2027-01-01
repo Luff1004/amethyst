@@ -1756,22 +1756,22 @@ html[data-theme="null"] #themeFrame { display: none; }
 body.biome-null #coinVal, body.biome-null #luckVal { text-shadow: 0 0 12px #fff; }
 
 /* ================= the notice on entering (js/notice.js) ================= */
-#noticeModal, #upModal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 14px; pointer-events: none; }
-#noticeModal.show, #upModal.show { pointer-events: auto; }
-#noticeModal .scrim, #upModal .scrim { position: fixed; inset: 0; background: rgba(4, 3, 8, .6); opacity: 0; transition: opacity .3s; }
-#noticeModal.show .scrim, #upModal.show .scrim { opacity: 1; }
-#noticeModal .tcard, #upModal .tcard { position: relative; --c: 14px; --fill: var(--modal); width: min(92vw, 380px); padding: 22px 18px 16px; display: grid; gap: 10px; transform: translateY(16px) scale(.98); opacity: 0; transition: transform .3s, opacity .3s; }
-#noticeModal.show .tcard, #upModal.show .tcard { transform: none; opacity: 1; }
-#noticeModal .nver, #upModal .nver { font-size: 10px; letter-spacing: .3em; color: var(--acc); }
-#noticeModal h3, #upModal h3 { margin: 0; font-size: 19px; color: #fff; }
-#noticeModal p, #upModal p { margin: 0; font-size: 12.5px; color: var(--dim); }
-#noticeModal .nlist, #upModal .nlist { list-style: none; margin: 4px 0 2px; padding: 0; display: grid; gap: 7px; }
-#noticeModal .nlist li, #upModal .nlist li { display: flex; gap: 10px; align-items: center; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255, 255, 255, .03); }
-#noticeModal .nlist i, #upModal .nlist i { display: grid; place-items: center; color: var(--acc); flex: none; }
-#noticeModal .nlist span, #upModal .nlist span { display: grid; gap: 2px; }
-#noticeModal .nlist b, #upModal .nlist b { font-size: 14px; color: #fff; letter-spacing: .02em; }
-#noticeModal .nlist small, #upModal .nlist small { font-size: 11.5px; color: var(--dim); line-height: 1.4; }
-#noticeModal .nbtns, #upModal .nbtns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+#noticeModal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 14px; pointer-events: none; }
+#noticeModal.show { pointer-events: auto; }
+#noticeModal .scrim { position: fixed; inset: 0; background: rgba(4, 3, 8, .6); opacity: 0; transition: opacity .3s; }
+#noticeModal.show .scrim { opacity: 1; }
+#noticeModal .tcard { position: relative; --c: 14px; --fill: var(--modal); width: min(92vw, 380px); padding: 22px 18px 16px; display: grid; gap: 10px; transform: translateY(16px) scale(.98); opacity: 0; transition: transform .3s, opacity .3s; }
+#noticeModal.show .tcard { transform: none; opacity: 1; }
+#noticeModal .nver { font-size: 10px; letter-spacing: .3em; color: var(--acc); }
+#noticeModal h3 { margin: 0; font-size: 19px; color: #fff; }
+#noticeModal p { margin: 0; font-size: 12.5px; color: var(--dim); }
+#noticeModal .nlist { list-style: none; margin: 4px 0 2px; padding: 0; display: grid; gap: 7px; }
+#noticeModal .nlist li { display: flex; gap: 10px; align-items: center; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255, 255, 255, .03); }
+#noticeModal .nlist i { display: grid; place-items: center; color: var(--acc); flex: none; }
+#noticeModal .nlist span { display: grid; gap: 2px; }
+#noticeModal .nlist b { font-size: 14px; color: #fff; letter-spacing: .02em; }
+#noticeModal .nlist small { font-size: 11.5px; color: var(--dim); line-height: 1.4; }
+#noticeModal .nbtns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
 
 /* ================= inventory + cauldron (js/inventory.js) ================= */
 #btnBag { position: fixed; left: 10px; bottom: calc(40px + env(safe-area-inset-bottom)); z-index: 30; --c: 9px; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 58px; padding: 7px 0 6px; color: var(--ink); cursor: pointer; }
@@ -2175,21 +2175,3 @@ body.cut #btnSeal, body.bossing #btnSeal { display: none; }
 #starStage .stpress i { font-style: normal; font-size: 13px; margin-left: 6px; opacity: .85; }
 #starStage .stfoot p { margin: 0; min-height: 16px; text-align: center; font: 600 12px/1.3 system-ui, "Malgun Gothic", sans-serif; color: rgba(255, 255, 255, .72); }
 @media (max-height: 560px) { #starStage .sthead b { font-size: 22px; } #starStage .stbtns button { min-height: 46px; } }
-
-/* ---- update banner on the main screen (js/upbanner.js) ---- */
-#upBanner { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; pointer-events: auto; }
-body.bossing #upBanner { display: none; }
-.ub { position: relative; overflow: hidden; height: 42px; min-width: 0; padding: 0 10px 0 50px; border: 1px solid; text-align: left; color: #fff; cursor: pointer; display: flex; align-items: center; }
-.ub span { position: relative; min-width: 0; text-shadow: 0 1px 4px rgba(0,0,0,.75); }
-.ub small { display: block; font-size: 9px; letter-spacing: .08em; opacity: .9; white-space: nowrap; }
-.ub b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ub.oasis, .ubart.oasis { background: linear-gradient(180deg, #3a1c58, #b8485e 55%, #ff9a50 80%, #6a2c40 81%); border-color: #ffb86a; }
-.ub.worldfall, .ubart.worldfall { background: linear-gradient(180deg, #6a2a9a, #2a0c46 70%, #5a2030); border-color: #c86aff; }
-.ub i, .ubart i { position: absolute; border-radius: 50%; }
-.ub.oasis i { left: 12px; top: 8px; width: 27px; height: 27px; background: linear-gradient(#fff3c8, #ff7a3c); clip-path: inset(0 0 4px 0); box-shadow: 0 0 14px #ffb060; }
-.ub.worldfall i { left: 4px; top: -20px; width: 42px; height: 42px; background: radial-gradient(circle at 50% 80%, #e6b0ff, #6a2ab0 60%, #1a0638); box-shadow: 0 2px 10px #ff9a70, 0 1px 0 1px #fff0dc; }
-.ubart { position: relative; overflow: hidden; height: 96px; margin-bottom: 12px; border: 1px solid; }
-.ubart.oasis i { left: calc(50% - 34px); top: 12px; width: 68px; height: 68px; background: linear-gradient(#fff3c8, #ff7a3c); box-shadow: 0 0 40px #ffb060; clip-path: inset(-40px -40px 3px -40px); }
-.ubart.worldfall i { left: calc(50% - 90px); top: -118px; width: 180px; height: 180px; background: radial-gradient(circle at 50% 85%, #e6b0ff, #6a2ab0 55%, #1a0638); box-shadow: 0 4px 26px #ff9a70, 0 1px 0 2px #fff0dc; }
-@media (max-width: 520px) { #upBanner { grid-template-columns: 2fr 3fr; } .ub { height: 36px; padding: 0 6px 0 40px; } .ub b { font-size: 11px; } .ub small { font-size: 8px; } .ub.oasis i { left: 7px; top: 6px; width: 24px; height: 24px; } .ub.worldfall i { left: 0; width: 36px; height: 36px; top: -16px; } }
-.songadj { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }

@@ -284,7 +284,6 @@
     const revealMs = a.def.duration * a.def.revealAt, now = performance.now();
     if (now < a.guard) return true;
     if (a.time < 500) return true;
-    if (a.def.noSkip && a.time < a.def.duration) return true;      // a film that has to be seen through (it closes by itself - C.update)
     if (a.time < revealMs - 200) {          // skip the build-up, jump to the reveal (never on a first sighting)
       if (a.first) return true;
       G.audio.stopCut();
@@ -310,7 +309,6 @@
     a.time = now - a.t0;
     const revealMs = a.def.duration * a.def.revealAt;
     if (!a.audioOn && a.time >= 0) { a.audioOn = true; if (!a.def.music) G.audio.riser(a.def.tierIdx, revealMs / 1000, a.def.snd); G.emit('cut:go', a); }   // cut:go - the blackout is over (js/music.js starts a recorded score here)
-    if (a.def.noSkip && a.frozen == null && a.time >= a.def.duration) { C.end(); return; }
     if (!a.revealed && a.time >= revealMs) { a.revealed = true; if (!a.def.music) G.audio.reveal(a.def.tierIdx, a.def.snd); G.emit('cut:reveal', a); }
   };
 
@@ -565,7 +563,7 @@
       k = E.outCubic(seg(rt, 300, 900)); g.globalAlpha = k;
       g.fillStyle = tier.color; g.font = `700 ${18 * s}px ${MONO}`; spc('0px');
       const wxName = d.weather && G.data.weathers[d.weather] ? G.data.weathers[d.weather].name : '';
-      g.fillText(d.special ? `SPECIAL  ·  ${d.eventName} 한정` : d.collab ? `1 in ${G.fmtOdds(d.flat)}  ·  ${G.data.weathers[d.wx].name} 전용` : d.star ? `별 압축  ·  ${d.star}단계에서 꺼낸 별` : d.boss ? `BOSS  ·  ${d.bossName} 처치 보상` : d.biome ? `1 in ${G.fmtOdds(d.odds)}  ·  ${(G.data.biomes && G.data.biomes[d.biome] || {}).name || d.biome} 한정` : d.weather ? `1 in ${G.fmtOdds(d.odds)}  ·  ${wxName} 전용` : `1 in ${G.fmtOdds(d.odds)}`, W / 2, y0 + (grand ? 86 : 72) * s);
+      g.fillText(d.special ? `SPECIAL  ·  ${d.eventName} 한정` : d.star ? `별 압축  ·  ${d.star}단계에서 꺼낸 별` : d.boss ? `BOSS  ·  ${d.bossName} 처치 보상` : d.biome ? `1 in ${G.fmtOdds(d.odds)}  ·  ${(G.data.biomes && G.data.biomes[d.biome] || {}).name || d.biome} 한정` : d.weather ? `1 in ${G.fmtOdds(d.odds)}  ·  ${wxName} 전용` : `1 in ${G.fmtOdds(d.odds)}`, W / 2, y0 + (grand ? 86 : 72) * s);
       // reward
       if (!a.replay) {
         k = E.outCubic(seg(rt, 500, 900)); g.globalAlpha = k;
@@ -584,13 +582,13 @@
         }
       }
       // tap hint
-      if (a.time > revealMs + 900 && !a.def.noSkip) {
+      if (a.time > revealMs + 900) {
         g.globalAlpha = 0.45 + 0.45 * Math.sin(a.time / 260);
         g.fillStyle = '#fff'; g.font = `600 ${11 * s}px ${FONT}`; spc(`${4 * s}px`);
         g.fillText('TAP', W / 2, H - bar - 20 * s);
       }
       g.globalAlpha = 1; spc('0px');
-    } else if (a.time > 700 && a.time < revealMs - 200 && !a.first && !a.def.noSkip) {
+    } else if (a.time > 700 && a.time < revealMs - 200 && !a.first) {
       // "tap to skip ahead" hint
       g.globalAlpha = 0.28; g.textAlign = 'right'; g.textBaseline = 'middle';
       g.fillStyle = '#fff'; g.font = `600 ${9 * s}px ${MONO}`; spc(`${3 * s}px`);

@@ -274,10 +274,7 @@
     }
     const def = G.cutscenes.roll(G.state.zone, G.stats.luck() * luckMul + potionLuck, armed ? G.data.potionCap : 0.5);
     if (def) { startCut(def, false, G.weather.rollMutation(def)); return; }
-    // 콜라보 (js/cutscenes/collab.js): on every map, but only under their own sky (def.wx), at a flat
-    // 1 in def.flat that luck does not touch - tried only when nothing else came up
-    const col = G.cutscenes.list.find(c => c.collab && c.wx === wx.id && Math.random() < 1 / c.flat);
-    if (col) startCut(col, false); else G.biome.onMiss();
+    G.biome.onMiss();
   }
 
   /* ---------------- cutscene flow ---------------- */
@@ -304,7 +301,7 @@
     // "컷신 잠깐 안 나오게 하기": for a while every find just pays out, no film at all
     const paused = !replay && !def.boss && performance.now() < G.cutPauseUntil;
     // a mutation is always worth seeing, even for a mineral you've switched off
-    if (!replay && !def.noSkip && (paused || (!mut && (belowFloor || autoSkip || (rec && rec.skip && !first))))) { quickWin(def, reward, mut); return; }
+    if (!replay && (paused || (!mut && (belowFloor || autoSkip || (rec && rec.skip && !first))))) { quickWin(def, reward, mut); return; }
     G.hold = !replay;               // freeze the wallet counter until the reveal is collected
     document.body.classList.add('cut');
     if (!replay && G.ui) G.ui.closePanel();   // replays from the codex keep the panel open for browsing
@@ -326,7 +323,7 @@
   G.cutPauseUntil = 0;
   G.pauseCuts = (sec = 30) => {
     G.cutPauseUntil = performance.now() + sec * 1000;
-    if (G.cutscenes.active && !G.cutscenes.active.replay && !G.cutscenes.active.def.noSkip) G.cutscenes.end();
+    if (G.cutscenes.active && !G.cutscenes.active.replay) G.cutscenes.end();
     G.emit('cutpause');
   };
   G.on('cut:reveal', a => { shake = 1; });

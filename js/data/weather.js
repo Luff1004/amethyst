@@ -63,9 +63,6 @@
     rainbow: W('rainbow', '무지개', 'RAINBOW', 'rainbow', '#ff7ae0', 4, { coin: 1.5, starDrop: 0.01, mut: 'rainbow' }, '무지개 변이 35% · 코인 x1.5 · 캘 때 1% 확률로 별의 크리스탈 · 전용 100억대 광물'),
     solar: W('solar', 'THE SOLAR', 'THE SOLAR', 'sun', '#ffae3a', 3, { luck: 1.3, mut: 'solar' }, '전용 100억대 광물 · 태양 변이 50%'),
     moonlight: W('moonlight', 'THE MOONLIGHT', 'THE MOONLIGHT', 'moon', '#cfe0ff', 3, { luck: 1.3, mut: 'lunar' }, '전용 100억대 광물 · 월광 변이 50%'),
-    // ---- every map: the only skies the 콜라보 films come under (def.wx in js/cutscenes/collab.js) ----
-    oasis: W('oasis', '오아시스', 'OASIS', 'sun', '#ffb86a', 5, { coin: 1.3, mut: 'dune' }, "코인 x1.3 · 전용 광물 DON'T LOOK BACK IN ANGER, WONDERWALL"),
-    worldfall: W('worldfall', '인커션', 'INCURSION', 'void', '#c86aff', 4, { luck: 1.5, mut: 'rift' }, '행운 x1.5 · 전용 광물 THE END OF THE WORLD · 그 끝에 보스가 온다'),
     // ---- 3~4번째 맵 (underground) ----
     stillair: W('stillair', '고요', 'STILL AIR', 'cloud', '#9a8a7a', 14, {}, '평온한 지하'),
     damp: W('damp', '습기', 'DAMP AIR', 'rain', '#7ab0c0', 12, { mut: 'mist' }, '벽을 타고 물이 흐른다'),
@@ -91,13 +88,13 @@
   /* which sky each map uses, and the odds of each weather (weights, day / night) */
   G.data.weatherRegions = [
     { id: 'surface', zones: [0, 1],
-      day: { sunny: 30, breeze: 14, fog: 9, drizzle: 10, petals: 7, snow: 5, rain: 10, cloudy: 11, meteor: 2.5, lightning: 2.5, rainbow: 1, solar: 0.25, oasis: 30, worldfall: 25 },
-      night: { starry: 22, fireflies: 12, fog: 12, drizzle: 9, snow: 6, breeze: 10, rain: 10, cloudy: 12, meteor: 3, lightning: 2.5, moonlight: 0.4, oasis: 30, worldfall: 25 } },
+      day: { sunny: 30, breeze: 14, fog: 9, drizzle: 10, petals: 7, snow: 5, rain: 10, cloudy: 11, meteor: 2.5, lightning: 2.5, rainbow: 1, solar: 0.25 },
+      night: { starry: 22, fireflies: 12, fog: 12, drizzle: 9, snow: 6, breeze: 10, rain: 10, cloudy: 12, meteor: 3, lightning: 2.5, moonlight: 0.4 } },
     { id: 'deep', zones: [2, 3],
-      day: { stillair: 30, damp: 15, geothermal: 13, resonance: 11, rockfall: 11, glowworms: 10, acid: 4, radio: 3.5, eruption: 2.5, sandstorm: 2.5, oasis: 30, worldfall: 25 } },
+      day: { stillair: 30, damp: 15, geothermal: 13, resonance: 11, rockfall: 11, glowworms: 10, acid: 4, radio: 3.5, eruption: 2.5, sandstorm: 2.5 } },
     { id: 'void', zones: [4],
-      day: { stillness: 30, echoes: 18, gravity: 14, stasis: 12, starwind: 14, starflux: 4, rift: 4, voidstorm: 2.5, oasis: 30, worldfall: 25 } },
+      day: { stillness: 30, echoes: 18, gravity: 14, stasis: 12, starwind: 14, starflux: 4, rift: 4, voidstorm: 2.5 } },
     { id: 'cosmos', zones: [5, 6, 7],          // the 6th map and past it: no boss
-      day: { stillness: 28, starwind: 22, gravity: 16, stasis: 14, echoes: 12, starflux: 5, rift: 3, oasis: 30, worldfall: 25 } },
+      day: { stillness: 28, starwind: 22, gravity: 16, stasis: 14, echoes: 12, starflux: 5, rift: 3 } },
   ];
 })();

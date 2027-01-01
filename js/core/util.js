@@ -194,5 +194,4 @@ G.tiers.push(
   { key: 'dream',     ko: '꿈',     en: 'DREAM',     below: Infinity, color: '#ffc4ee', manual: true },   // DREAM's own mineral, DREAM MAKER
   { key: 'lucid',     ko: '자각몽', en: 'LUCID',     below: Infinity, color: '#bfeeff', manual: true },   // LUCID DREAM's NOSTALGIA
   { key: 'nightmare', ko: '악몽',   en: 'NIGHTMARE', below: Infinity, color: '#ff2a3a', manual: true },   // NIGHTMARE's RUNRUNRUNRUNRUNRUN
-  { key: 'collab',   ko: '콜라보', en: 'COLLAB',  below: Infinity, color: '#ffcf7a', manual: true },   // the films cut to a song (js/cutscenes/collab.js)
 );
